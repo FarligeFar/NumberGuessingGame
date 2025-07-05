@@ -1,0 +1,43 @@
+import random
+
+def check_guess(secret_number, guess):
+    if guess < secret_number:
+        return "🔻 Too low!"
+    elif guess > secret_number:
+        return "🔺 Too high!"
+    else:
+        return "Correct!"
+
+def play_game():
+    print("🎯 Welcome to the Number Guessing Game!")
+    print("I'm thinking of a number between 1 and 100.")
+    
+    secret_number = random.randint(1, 100)
+    guess = None
+    attempts = 0
+
+    while True:
+        guess_input = input("Take a guess: ")
+
+        if not guess_input.isdigit():
+            print("❌ Please enter a valid number.")
+            continue
+
+        guess = int(guess_input)
+        attempts += 1
+
+        result = check_guess(secret_number, guess)
+        print(result if result != "Correct!" else f"✅ {result} You guessed it in {attempts} attempts. Well done!")
+
+        if result == "Correct!":
+            break
+
+    play_again = input("Do you want to play again? (yes/no): ").strip().lower()
+    if play_again in ['yes', 'y']:
+        print("\n🔁 Starting a new game...\n")
+        play_game()
+    else:
+        print("👋 Thanks for playing!")
+
+if __name__ == "__main__":
+    play_game()
