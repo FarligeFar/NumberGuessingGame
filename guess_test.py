@@ -17,5 +17,6 @@ class TestGamePlay(unittest.TestCase):
         self.assertTrue(any("Too high!" in text for text in printed_texts))
         self.assertTrue(any("Correct!" in text for text in printed_texts))
 
+# Kør kun testene, hvis denne fil køres direkte (ikke ved import)
 if __name__ == '__main__':
     unittest.main()
