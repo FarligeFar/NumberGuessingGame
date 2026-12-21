@@ -20,7 +20,7 @@ This file is the **single source of truth** for human and AI contributors workin
 - [`.github/workflows/python-tests.yml`](./.github/workflows/python-tests.yml) — PR CI workflow (Python 3.12, unittest + coverage)
 - [`.github/workflows/acceptance-check.yml`](./.github/workflows/acceptance-check.yml) — Single-PR ATDD red-on-base / green-on-PR check
 - [`.github/CODEOWNERS`](./.github/CODEOWNERS) — code owner protection for `tests/acceptance/`, workflows, and `.agents/`
-- [`.vscode/settings.json`](./.vscode/settings.json) — VS Code unittest config (note: `-p "*test.py"` mismatches `test_guess.py`)
+- [`.vscode/settings.json`](./.vscode/settings.json) — VS Code unittest config (`-p "test_*.py"` matches `test_guess.py`)
 - [`docs/orchestration-guide.md`](./docs/orchestration-guide.md) — parallel collaboration patterns and Antigravity runner mapping
 - [`docs/quota-tips.md`](./docs/quota-tips.md) — keeping token/quota usage lean
 
