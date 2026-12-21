@@ -1,0 +1,14 @@
+# GitHub CODEOWNERS for Acceptance-Driven Development (NumberGuessingGame)
+# Pair with a Branch Ruleset / Branch Protection on `main` requiring Code Owner reviews.
+#
+# CAVEATS:
+# 1. Solo developers: GitHub forbids approving your own PR. Use a separate bot/machine account
+#    for the coding agent so human approval actually gates merges.
+# 2. Private repos on GitHub Free: Branch rulesets / CODEOWNERS enforcement requires a paid plan
+#    (or a public repository).
+
+/tests/acceptance/ @FarligeFar
+/.github/CODEOWNERS @FarligeFar
+/.github/workflows/ @FarligeFar
+/.vscode/settings.json @FarligeFar
+/.agents/ @FarligeFar

@@ -1,0 +1,108 @@
+# Optional GitHub Actions template: "Red on Base, Green on PR" (Single-PR ATDD model)
+# Copy to `.github/workflows/acceptance-check.yml` and replace the placeholder commands.
+#
+# IMPORTANT:
+# - Intended for SINGLE-PR ATDD (tests + implementation in the same PR). For TWO-PR ATDD,
+#   run only the red check on the tests-only PR and run normal CI on the implementation PR.
+# - Do NOT mark a `paths:`-filtered job as a GitHub Required Status Check, or PRs that do
+#   not touch `tests/acceptance/` will hang in "Waiting for status to be reported".
+#   This template intentionally runs on all PRs and exits cleanly when no acceptance tests changed.
+# - Acceptance tests must be self-contained (no new helpers/dependencies missing on base).
+
+name: Acceptance Check (Red on Base, Green on PR)
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-acceptance:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out PR branch
+        uses: actions/checkout@v4
+        with:
+          path: pr
+
+      - name: Check out pinned base commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+
+      - name: Check if tests/acceptance/ changed
+        id: diff
+        run: |
+          BASE_SHA="${{ github.event.pull_request.base.sha }}"
+          PR_SHA="${{ github.event.pull_request.head.sha }}"
+          echo "Base SHA: $BASE_SHA"
+          echo "PR SHA:   $PR_SHA"
+          if [ ! -d base/tests/acceptance ] && [ ! -d pr/tests/acceptance ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::tests/acceptance/ does not exist on base or PR — skipping red-on-base check."
+            exit 0
+          elif [ ! -d pr/tests/acceptance ]; then
+            echo "::error::tests/acceptance/ was deleted in this PR. Explicit human override required."
+            exit 1
+          elif diff -ruN --no-dereference base/tests/acceptance pr/tests/acceptance > /dev/null 2>&1; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No changes in tests/acceptance/ — skipping red-on-base check."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install dependencies on base commit (separate step so install errors fail CI)
+        if: steps.diff.outputs.changed == 'true'
+        working-directory: base
+        run: |
+          # TODO: Replace with your stack's install/setup command (e.g., npm ci, pip install -r requirements.txt)
+          echo "TODO: configure base dependency install"
+          exit 1
+
+      - name: Copy PR acceptance tests onto base commit
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          rm -rf base/tests/acceptance
+          mkdir -p base/tests
+          cp -r pr/tests/acceptance base/tests/acceptance
+
+      - name: Verify acceptance tests FAIL on base commit (must be assertion failure)
+        if: steps.diff.outputs.changed == 'true'
+        working-directory: base
+        run: |
+          # TODO: Replace with your acceptance test command.
+          # IMPORTANT: Check the exact exit code for YOUR runner so setup/import/empty-suite
+          # crashes do NOT falsely pass as "red on base"!
+          # Example (pytest): exit code 1 = tests failed assertions; 2 = usage/collection error; 5 = no tests collected.
+          set +e
+          <your-acceptance-test-command>
+          STATUS=$?
+          set -e
+          if [ "$STATUS" -eq 0 ]; then
+            echo "::error::Acceptance tests already PASSED on base commit. They do not verify new behavior."
+            exit 1
+          elif [ "$STATUS" -eq 126 ] || [ "$STATUS" -eq 127 ]; then
+            echo "::error::Test command failed to execute (exit $STATUS) — not a valid assertion failure."
+            exit 1
+          fi
+          # For pytest, tighten to: if [ "$STATUS" -ne 1 ]; then echo "::error::Expected pytest exit 1, got $STATUS"; exit 1; fi
+          # Greenfield note: for brand-new modules/symbols not yet on base, either land a minimal
+          # stub first or import inside the test function so pytest exits 1 (test failure) instead of collection exit 2.
+          echo "Confirmed: acceptance tests failed on base commit (exit $STATUS)."
+
+      - name: Install dependencies on PR branch
+        if: steps.diff.outputs.changed == 'true'
+        working-directory: pr
+        run: |
+          # TODO: Replace with your stack's install/setup command
+          echo "TODO: configure PR dependency install"
+          exit 1
+
+      - name: Verify acceptance tests PASS on PR branch (must be green)
+        if: steps.diff.outputs.changed == 'true'
+        working-directory: pr
+        run: |
+          # TODO: Replace with your acceptance test command
+          <your-acceptance-test-command>

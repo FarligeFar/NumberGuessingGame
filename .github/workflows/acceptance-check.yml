@@ -1,0 +1,84 @@
+# GitHub Actions workflow: "Red on Base, Green on PR" (Single-PR ATDD model)
+# Runs on all PRs and exits cleanly when no acceptance tests in tests/acceptance/ changed.
+
+name: Acceptance Check (Red on Base, Green on PR)
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-acceptance:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out PR branch
+        uses: actions/checkout@v4
+        with:
+          path: pr
+
+      - name: Check out pinned base commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Check if tests/acceptance/ changed
+        id: diff
+        run: |
+          BASE_SHA="${{ github.event.pull_request.base.sha }}"
+          PR_SHA="${{ github.event.pull_request.head.sha }}"
+          echo "Base SHA: $BASE_SHA"
+          echo "PR SHA:   $PR_SHA"
+          if [ ! -d base/tests/acceptance ] && [ ! -d pr/tests/acceptance ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::tests/acceptance/ does not exist on base or PR — skipping red-on-base check."
+            exit 0
+          elif [ ! -d pr/tests/acceptance ]; then
+            echo "::error::tests/acceptance/ was deleted in this PR. Explicit human override required."
+            exit 1
+          elif diff -ruN --no-dereference base/tests/acceptance pr/tests/acceptance > /dev/null 2>&1; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No changes in tests/acceptance/ — skipping red-on-base check."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Copy PR acceptance tests onto base commit
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          rm -rf base/tests/acceptance
+          mkdir -p base/tests
+          cp -r pr/tests/acceptance base/tests/acceptance
+
+      - name: Verify acceptance tests FAIL on base commit (must be assertion failure)
+        if: steps.diff.outputs.changed == 'true'
+        working-directory: base
+        run: |
+          set +e
+          python -m unittest discover -v -s tests/acceptance -p "test_*.py"
+          STATUS=$?
+          set -e
+          if [ "$STATUS" -eq 0 ]; then
+            echo "::error::Acceptance tests already PASSED on base commit. They do not verify new behavior."
+            exit 1
+          elif [ "$STATUS" -eq 5 ]; then
+            echo "::error::No acceptance tests collected (exit 5) — not a valid assertion failure."
+            exit 1
+          elif [ "$STATUS" -eq 126 ] || [ "$STATUS" -eq 127 ]; then
+            echo "::error::Test command failed to execute (exit $STATUS) — not a valid assertion failure."
+            exit 1
+          fi
+          echo "Confirmed: acceptance tests failed on base commit (exit $STATUS)."
+
+      - name: Verify acceptance tests PASS on PR branch (must be green)
+        if: steps.diff.outputs.changed == 'true'
+        working-directory: pr
+        run: |
+          python -m unittest discover -v -s tests/acceptance -p "test_*.py"

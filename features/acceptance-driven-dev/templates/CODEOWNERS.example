@@ -1,0 +1,28 @@
+# Optional GitHub CODEOWNERS template for Acceptance-Driven Development.
+# Copy to `.github/CODEOWNERS` and replace `<owner-handle>` with your GitHub username or team.
+# Pair with a Branch Ruleset / Branch Protection on `<default-branch>` requiring Code Owner reviews.
+#
+# IMPORTANT CAVEATS:
+# 1. Solo developers: GitHub forbids approving your own PR. Use a separate bot/machine account
+#    for the coding agent so human approval actually gates merges.
+# 2. Private repos on GitHub Free: Branch rulesets / CODEOWNERS enforcement requires a paid plan
+#    (or a public repository).
+# 3. Also list your test-runner configs and root fixtures/helpers (e.g., package.json,
+#    pyproject.toml, jest.config.*, pytest.ini, conftest.py, scripts/) so nobody can bypass
+#    the lock by changing how acceptance tests are discovered or executed.
+
+/tests/acceptance/ @<owner-handle>
+/.github/CODEOWNERS @<owner-handle>
+/.github/workflows/ @<owner-handle>
+
+# Uncomment and adapt for your stack:
+# /package.json @<owner-handle>
+# /pyproject.toml @<owner-handle>
+# /pytest.ini @<owner-handle>
+# /tests/conftest.py @<owner-handle>
+#
+# Optional (if using Self-Optimization or tool adapters):
+# /docs/crystallized-library.md @<owner-handle>
+# /.github/copilot-instructions.md @<owner-handle>
+# /.cursor/rules/ @<owner-handle>
+# /.agents/ @<owner-handle>
