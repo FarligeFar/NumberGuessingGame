@@ -34,7 +34,7 @@
 | `MNT-08` | Windows non-UTF-8 emoji safety (`cp1252` `UnicodeEncodeError`) | Maintenance | `bug`, `tech` | P2 | S | Backlog | Engineer | Reviewer | None |
 | `MNT-09` | Test replay flow (`yes`, `y`, `no`), normalization & state reset | Maintenance | `test`, `tech` | P2 | S | Done *(PR #7)* | QA Tester | QA Tester | None |
 | `MNT-10` | Refactor recursive `play_game()` replay into an iterative loop | Maintenance | `tech`, `bug` | P2 | XS | Backlog | Engineer | Engineer | `MNT-09` |
-| `MNT-11` | Validate out-of-range guesses (`1–100`) without penalizing attempts *(PO framing call)* | Maintenance | `bug`, `test` | P2 | S | Backlog | Engineer | QA Tester, Engineer | `MNT-04` |
+| `MNT-11` | Validate out-of-range guesses (`1–100`) without penalizing attempts | Maintenance | `bug`, `test` | P2 | S | Backlog | Engineer | QA Tester, Engineer | `MNT-04` |
 | `MNT-12` | Lightweight ADR: game-engine API contract & state model | Maintenance | `docs`, `tech` | P2 | XS | Done *(PR #5)* | Architect | Architect | None |
 | `MNT-13` | Decouple core game logic from CLI I/O (`input`/`print`/`random`) | Maintenance | `tech`, `test` | P2 | S | Backlog | Engineer | Engineer | `MNT-04`, `MNT-08`, `MNT-10`, `MNT-11`, `MNT-12` |
 | `MNT-14` | Rewrite `README.md` to showcase game, AI dev team & ATDD workflow | Maintenance | `docs`, `devex` | P1 | S | Done *(PR #5)* | Engineer | PO | None *(soft overlap: `MNT-02`)* |
@@ -50,6 +50,12 @@
 | `MNT-24` | Add `CHANGELOG.md` & `docs/release-process.md` | Maintenance | `docs`, `devex` | P3 | S | Backlog | Engineer | Engineer | None |
 | `MNT-25` | Add `docs/architecture.md` | Maintenance | `docs`, `tech` | P3 | S | Backlog | Architect | Engineer | `MNT-13` |
 | `MNT-26` | Add `CONTRIBUTING.md` & updated Player CLI Guide | Maintenance | `docs` | P3 | S | Backlog | Engineer | Reviewer + Engineer | `MNT-04`, `MNT-08`, `MNT-11` |
+| `MNT-27` | Unmocked CLI subprocess smoke test | Maintenance | `test`, `ci` | P2 | XS | Backlog | QA Tester | QA Tester | None |
+| `MNT-28` | Pin GitHub Actions (`uses:`) to immutable commit SHAs | Maintenance | `security`, `ci` | P2 | XS | Backlog | Reviewer / Engineer | Reviewer | `MNT-15` *(do together or right after Node.js 24 bump)* |
+| `MNT-29` | Add `actionlint` workflow validation in CI | Maintenance | `ci`, `test`, `security` | P3 | XS | Backlog | QA Tester | QA Tester | None *(serialize on workflows)* |
+| `MNT-30` | Add wave-entry confidence & file-ownership checklist to `docs/orchestration-guide.md` | Maintenance | `docs`, `devex` | P3 | XS | Backlog | Architect | Architect | None *(complements `MNT-16`)* |
+| `MNT-31` | Add stdlib pre-flight environment checker (`scripts/preflight.py`) | Maintenance | `devex`, `tech` | P3 | XS | Backlog | Engineer | Engineer | None |
+| `MNT-32` | Add stdlib Markdown relative-link checker + fix `README.md:72-81` prose nit | Maintenance | `docs`, `ci`, `test` | P3 | XS | Backlog | Reviewer | Reviewer | None |
 
 ### New Development
 
@@ -214,14 +220,14 @@ Currently no PR check prevents accidental commits of secrets, tokens, or `.env` 
 
 ---
 
-### `MNT-11` — Validate out-of-range guesses (`1–100`) without penalizing attempts *(PO framing call)*
+### `MNT-11` — Validate out-of-range guesses (`1–100`) without penalizing attempts
 - **ID:** `MNT-11` | **Group:** `Maintenance` | **Labels:** `bug`, `test`
 - **Priority:** `P2` | **Size:** `S` | **Status:** `Backlog`
 - **Proposed By:** `QA Tester`, `Engineer` | **Lead Role:** `Engineer`
 - **Dependencies:** `MNT-04` | **CODEOWNERS:** Yes (`/tests/acceptance/`)
 
 **Why It Matters (Evidence):**
-`guess.py:13` tells the player `"I'm thinking of a number between 1 and 100."`, yet `guess.py:26-29` accepts `0`, `101`, or `9999`, increments `attempts`, and prints `"Too low!"`/`"Too high!"`. *(Deduped QA #4 + Engineer #3. **PO call:** currently grouped as `Maintenance`/`bug` because it contradicts the existing prompt; reclassify to `New Development`/`feature` if out-of-range guesses were previously considered acceptable.)*
+`guess.py:13` tells the player `"I'm thinking of a number between 1 and 100."`, yet `guess.py:26-29` accepts `0`, `101`, or `9999`, increments `attempts`, and prints `"Too low!"`/`"Too high!"`. *(Deduped QA #4 + Engineer #3. Confirmed PO framing: `Maintenance` / `bug` because it contradicts the existing prompt.)*
 
 **Draft ATDD Acceptance Criteria:**
 - **Given** a secret of `50` and range `1–100`, **when** the player enters `0` or `101`, **then** the game warns that the guess must be between `1` and `100` and does **not** increment `attempts`.
@@ -444,6 +450,90 @@ Updating the Player CLI Guide before `MNT-04` (invalid input), `MNT-08` (Windows
 
 ---
 
+### `MNT-27` — Unmocked CLI subprocess smoke test
+- **ID:** `MNT-27` | **Group:** `Maintenance` | **Labels:** `test`, `ci`
+- **Priority:** `P2` | **Size:** `XS` | **Status:** `Backlog`
+- **Proposed By:** `QA Tester` | **Lead Role:** `QA Tester`
+- **Dependencies:** None | **CODEOWNERS:** No *(Yes if placed under `/tests/acceptance/`)*
+
+**Why It Matters (Evidence):**
+Current tests mock `builtins.input`, `builtins.print`, and `random.randint`, which skips `if __name__ == "__main__":` and real `stdin`/`stdout` behavior. A minimal subprocess smoke test verifies the real CLI entrypoint end-to-end.
+
+**Draft ATDD Acceptance Criteria:**
+- **Given** a subprocess running `python guess.py` via `subprocess.run`, **when** valid guesses and a replay/exit response are piped to real `stdin` (without mocking `input`/`print`), **then** the process exercises `if __name__ == "__main__":`, emits expected prompts/outcome to real `stdout`, and exits with code `0`.
+
+---
+
+### `MNT-28` — Pin GitHub Actions (`uses:`) to immutable commit SHAs
+- **ID:** `MNT-28` | **Group:** `Maintenance` | **Labels:** `security`, `ci`
+- **Priority:** `P2` | **Size:** `XS` | **Status:** `Backlog`
+- **Proposed By:** `Reviewer` | **Lead Role:** `Reviewer` / `Engineer`
+- **Dependencies:** `MNT-15` *(do together or right after Node.js 24 bump)* | **CODEOWNERS:** Yes (`/.github/workflows/`)
+
+**Why It Matters (Evidence):**
+Workflows currently reference mutable version tags (e.g., `@v4`), leaving CI exposed if an upstream tag is silently retargeted. Pinning `uses:` references to immutable commit SHAs (with version comments) hardens supply-chain integrity.
+
+**Draft ATDD Acceptance Criteria:**
+- **Given** all workflow files under `.github/workflows/`, **when** inspected after pinning, **then** every external `uses:` action references a full 40-character commit SHA with an inline version comment (e.g., `# v4.x.x`), and CI passes green on PR.
+
+---
+
+### `MNT-29` — Add `actionlint` workflow validation in CI
+- **ID:** `MNT-29` | **Group:** `Maintenance` | **Labels:** `ci`, `test`, `security`
+- **Priority:** `P3` | **Size:** `XS` | **Status:** `Backlog`
+- **Proposed By:** `QA Tester` | **Lead Role:** `QA Tester`
+- **Dependencies:** None *(serialize on workflows)* | **CODEOWNERS:** Yes (`/.github/workflows/`)
+
+**Why It Matters (Evidence):**
+Syntax, expression, and shellcheck mistakes inside `.github/workflows/*.yml` currently aren't caught until a PR triggers the workflow or someone writes brittle raw-text YAML assertions. Running `actionlint` in CI validates workflow structure automatically.
+
+**Draft ATDD Acceptance Criteria:**
+- **Given** a PR touching `.github/workflows/`, **when** the `actionlint` CI check runs with `permissions: contents: read`, **then** it passes cleanly on valid workflows and fails non-zero if a workflow syntax/expression error is introduced.
+
+---
+
+### `MNT-30` — Add wave-entry confidence & file-ownership checklist to `docs/orchestration-guide.md`
+- **ID:** `MNT-30` | **Group:** `Maintenance` | **Labels:** `docs`, `devex`
+- **Priority:** `P3` | **Size:** `XS` | **Status:** `Backlog`
+- **Proposed By:** `Architect` | **Lead Role:** `Architect`
+- **Dependencies:** None *(complements `MNT-16`)* | **CODEOWNERS:** No
+
+**Why It Matters (Evidence):**
+Release 1 retrospective surfaced parallel same-file collisions (`README.md`, `python-tests.yml`) and late contract surprises. A compact wave-entry checklist in `docs/orchestration-guide.md` confirms file ownership, dependencies, and `Test Target` tags before parallel work starts.
+
+**Draft ATDD Acceptance Criteria:**
+- **Given** `docs/orchestration-guide.md`, **when** reviewed by `Architect` and `QA Tester`, **then** it includes a concise wave-entry confidence & file-ownership checklist covering: no parallel writes to the same file, `CODEOWNERS` paths flagged, `Test Target` tagged (`MNT-16`), and deferred edge cases noted.
+
+---
+
+### `MNT-31` — Add stdlib pre-flight environment checker (`scripts/preflight.py`)
+- **ID:** `MNT-31` | **Group:** `Maintenance` | **Labels:** `devex`, `tech`
+- **Priority:** `P3` | **Size:** `XS` | **Status:** `Backlog`
+- **Proposed By:** `Engineer` | **Lead Role:** `Engineer`
+- **Dependencies:** None | **CODEOWNERS:** No
+
+**Why It Matters (Evidence):**
+Release 1 hit repeated local environment friction: Python interpreter mismatch, missing `coverage`, and assuming `gh` wasn't installed after only checking `PATH`. A tiny stdlib-only checker surfaces the real local setup in one command.
+
+**Draft ATDD Acceptance Criteria:**
+- **Given** a local checkout, **when** `python scripts/preflight.py` runs using only the Python stdlib, **then** it reports Python `3.12` version status, whether `coverage` is importable, and `gh` CLI availability (checking both `PATH` and standard Windows paths including `C:\Program Files\GitHub CLI\gh.exe`) with clear exit status/output.
+
+---
+
+### `MNT-32` — Add stdlib Markdown relative-link checker + fix `README.md:72-81` prose nit
+- **ID:** `MNT-32` | **Group:** `Maintenance` | **Labels:** `docs`, `ci`, `test`
+- **Priority:** `P3` | **Size:** `XS` | **Status:** `Backlog`
+- **Proposed By:** `Reviewer` | **Lead Role:** `Reviewer`
+- **Dependencies:** None | **CODEOWNERS:** No
+
+**Why It Matters (Evidence):**
+As documentation grows (`docs/adr/`, `docs/retrospectives/`, `docs/release-notes/`), relative links can silently rot, and small prose mismatches linger (e.g., `README.md:72-81` says "6-step loop" while listing 7 bullets). A tiny stdlib link checker catches broken relative links automatically while fixing the prose nit.
+
+**Draft ATDD Acceptance Criteria:**
+- **Given** repository Markdown files, **when** the stdlib relative-link checker runs locally or in CI, **then** it validates that all relative file links resolve to existing files (ignoring external `http(s)` URLs and code fences), and `README.md:72-81` accurately matches the bullet count of the ATDD loop.
+
+---
+
 ## New Development Backlog
 
 ### `DEV-01` — Configurable difficulty / range & optional max-attempts limit
@@ -585,7 +675,7 @@ End users currently need Python installed to run `guess.py`. Packaging the origi
 | Slice | Target Items | Goal |
 | :--- | :--- | :--- |
 | **Release 1 — Baseline Safety & Test Net** *(**`Done`** — 3 Waves, 9/9 items)* | **Wave 1 — `Done (PR #5, fed119f)`:** `MNT-14`, `MNT-01`, `MNT-02`, `MNT-05`, `MNT-12`<br>**Wave 2 — `Done (PR #7, ec2fd7f / merged fe9133d)`:** `MNT-03` + `MNT-09` *(unit tests in `test_guess.py`)*<br>**Wave 3 — `Done`:** `MNT-04` *(PR #8, `aa0895c` / merged `60ad2c7`)* → `MNT-07` *(PR #9, `75b28a4` / merged `fcfd3ee`, `--fail-under=90`)* | Rewrite `README.md` to showcase the project/AI team, audit git history, align local/CI devex, harden workflows, lock game-engine ADR, cover baseline `check_guess()` & replay, fix Unicode `isdigit()` (`"²"`) bug via true ATDD red-on-base, and lock the CI coverage floor (`--fail-under=90`). |
-| **Release 2 — Hardening & Clean Architecture** *(Recommended R2 Scope)* | **CI / Security / Process (parallel-friendly):** `MNT-06`, `MNT-15` *(serialize on workflows w/ `MNT-07`)*, `MNT-16`, `MNT-17`, `MNT-19` *(soft after `MNT-17`)*, `MNT-20` *(soft after `MNT-16`)*, `MNT-21`<br>**Core game hardening (serial on `guess.py`):** `MNT-08`, `MNT-10`, `MNT-11`<br>**Refactor gate:** `MNT-13` *(after `MNT-04`, `MNT-08`, `MNT-10`, `MNT-11`, `MNT-12`)*<br>**Recommended `Soon` docs:** `MNT-22` *(needs PO license choice)*, `MNT-23` *(soft after `MNT-06`)*, `MNT-24`<br>*(Deferred until after `MNT-13`/R3: `MNT-25`, `MNT-26`)* | Harden CI/security and PR/test/Windows docs with minimal workflow & `guess.py` contention, fix `cp1252` stdout boundary, iterative replay loop, and `1–100` range validation, then decouple core logic behind `MNT-12` ADR to unblock R3/R4. |
+| **Release 2 — *"Rock-Solid Game & Hardened CI"*** *(PO-locked 8-item scope)* | 1. `MNT-15` + `MNT-28` *(bundled 1 workflow PR: Node.js 24 majors + immutable SHA pinning)*<br>2. `MNT-06` *(automated PR secret scanning via `gitleaks`, read-only)*<br>3. `MNT-19` *(`.github/pull_request_template.md`, parallel)*<br>4. `MNT-27` *(unmocked CLI subprocess smoke test in `test_guess.py`)*<br>5. `MNT-08` *(Windows `cp1252` emoji safety at stdout boundary — serial on `guess.py`)*<br>6. `MNT-10` *(iterative replay loop — serial on `guess.py`)*<br>7. `MNT-11` *(reject out-of-range `1–100` without counting an attempt — serial on `guess.py`)*<br>8. `MNT-13` *(capstone refactor: decouple core logic from CLI I/O — after `MNT-08`, `MNT-10`, `MNT-11`)*<br>*Deferred to Release 3+: `MNT-16`–`MNT-18`, `MNT-20`–`MNT-26`, `MNT-29`–`MNT-32`, and `DEV-01`–`DEV-09`.* | Harden CI/workflows and add PR template & real CLI smoke test, fix `cp1252` stdout boundary, iterative replay loop, and `1–100` range validation serially on `guess.py`, then decouple core logic behind `MNT-12` ADR to unblock R3/R4. |
 | **Release 3 — Core Product Enhancements & Discovery** | `DEV-01`, `DEV-02`, `DEV-05`, `DEV-06`, `DEV-07`, `DEV-08` | Deliver configurable difficulty / max-attempts and session stats; create brand assets (`DEV-05`, incl. `.ico` export for `DEV-09`) in parallel with time-boxed feasibility spikes for Roblox (`DEV-06`), Multiplayer (`DEV-07`), and Android (`DEV-08`). |
 | **Release 4 — Distribution, Online Experience & Persistence** | `DEV-03`, `DEV-04`, `DEV-09` | Ship standalone PC executable (`DEV-09`, using `MNT-08`/`MNT-10` + `DEV-05` `.ico`), browser-playable Web UI (`DEV-03`, using `MNT-12`/`MNT-13` engine + `DEV-05` logo), and persistent hi-score leaderboard (`DEV-04`), informed by `DEV-07`/`DEV-08` spike findings. |
 
