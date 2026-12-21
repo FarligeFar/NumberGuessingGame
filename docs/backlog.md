@@ -37,6 +37,7 @@
 | `MNT-11` | Validate out-of-range guesses (`1–100`) without penalizing attempts *(PO framing call)* | Maintenance | `bug`, `test` | P2 | S | Backlog | Engineer | QA Tester, Engineer | `MNT-04` |
 | `MNT-12` | Lightweight ADR: game-engine API contract & state model | Maintenance | `docs`, `tech` | P2 | XS | Backlog | Architect | Architect | None |
 | `MNT-13` | Decouple core game logic from CLI I/O (`input`/`print`/`random`) | Maintenance | `tech`, `test` | P2 | S | Backlog | Engineer | Engineer | `MNT-04`, `MNT-08`, `MNT-10`, `MNT-11`, `MNT-12` |
+| `MNT-14` | Rewrite `README.md` to showcase game, AI dev team & ATDD workflow | Maintenance | `docs`, `devex` | P1 | S | Backlog | Engineer | PO | None *(soft overlap: `MNT-02`)* |
 
 ### New Development
 
@@ -77,7 +78,7 @@ Before adding automated CI secret scanning (`MNT-06`), the existing git history 
 - **Dependencies:** None | **CODEOWNERS:** No
 
 - **Why It Matters (Evidence):**
-`AGENTS.md` notes that `coverage` is not installed in the local bootstrap environment, so contributors hit a mismatch with `.github/workflows/python-tests.yml` (lines 23–29). Adding concise local setup docs (Python 3.12, optional `.venv`, `coverage` install/run commands) aligns local and CI verification. *(Soft dependency: align the documented local `coverage` pin with `MNT-05` — `coverage>=7,<8`. Note: CI `htmlcov/` upload is already completed in PR #3.)*
+`AGENTS.md` notes that `coverage` is not installed in the local bootstrap environment, so contributors hit a mismatch with `.github/workflows/python-tests.yml` (lines 23–29). Adding concise local setup docs (Python 3.12, optional `.venv`, `coverage` install/run commands) aligns local and CI verification. *(Soft dependency: align the documented local `coverage` pin with `MNT-05` — `coverage>=7,<8`. Soft overlap: coordinate with `MNT-14` so both reference/update the same `README.md` setup section without colliding in parallel. Note: CI `htmlcov/` upload is already completed in PR #3.)*
 
 **Draft ATDD Acceptance Criteria:**
 - **Given** a fresh clone with Python 3.12, **when** a contributor follows the setup steps documented in `README.md` (or `docs/`), **then** creating an optional `.venv`, installing `coverage`, and running `coverage run -m unittest discover -v` succeeds cleanly without modifying tracked repo files.
@@ -244,6 +245,25 @@ Currently `play_game()` (`guess.py:11-40`) interleaves `random.randint`, `input`
 
 ---
 
+### `MNT-14` — Rewrite `README.md` to showcase the game, AI dev team & ATDD workflow
+- **ID:** `MNT-14` | **Group:** `Maintenance` | **Labels:** `docs`, `devex`
+- **Priority:** `P1` | **Size:** `S` | **Status:** `Backlog`
+- **Proposed By:** `PO` | **Lead Role:** `Engineer` *(with `Architect` & `Reviewer` input)*
+- **Dependencies:** None *(soft overlap: `MNT-02` — coordinate on the local Python `3.12` + `coverage` setup section so Wave 1 edits do not collide)* | **CODEOWNERS:** No
+
+**Why It Matters (Evidence):**
+`README.md` (lines 1–5) is currently 5 bare lines describing only the original script and initial UT/CI setup. It does not reflect how to play, how CI and ATDD acceptance checks actually work (`python-tests.yml`, `acceptance-check.yml`), or the repository's AI Dev Team collaboration setup (`AGENTS.md`, `roles/`, `.agents/`, `docs/backlog.md`).
+
+**Draft ATDD Acceptance Criteria:**
+- **Given** the rewritten `README.md` is reviewed as a front-door entry point, **when** checked against repository contents, **then** it covers:
+  1. **The game:** concise overview, Python `3.12` stdlib requirements, and how to play (`python guess.py`).
+  2. **Testing & CI:** `unittest` + `coverage`, `.github/workflows/python-tests.yml`, `.github/workflows/acceptance-check.yml`, and the ATDD red-on-base / green-on-PR check.
+  3. **AI Dev Team setup:** `AGENTS.md`, `roles/`, `.agents/`, collaborative peer workflow, and the **ATDD-only policy (no waivers)**.
+  4. **Navigation:** clean links to `AGENTS.md`, `docs/backlog.md`, `docs/orchestration-guide.md`, `docs/quota-tips.md`, and `features/acceptance-driven-dev/`.
+- **Verification check:** Every relative Markdown link in `README.md` resolves to an existing file in the repo, and local setup instructions stay aligned with `MNT-02` / `MNT-05` (`coverage>=7,<8`).
+
+---
+
 ## New Development Backlog
 
 ### `DEV-01` — Configurable difficulty / range & optional max-attempts limit
@@ -353,7 +373,7 @@ Multiplayer fundamentally changes state ownership, hosting cost, and security co
 - **ID:** `DEV-08` | **Group:** `New Development` | **Labels:** `spike`, `tech`, `docs`
 - **Priority:** `P3` | **Size:** `S` | **Status:** `Backlog` *(Needs PO Shaping)*
 - **Proposed By:** `PO` | **Lead Role:** `Architect`
-- **Dependencies:** `MNT-12` (recommended; informs `DEV-03` & `DEV-04`) | **CODEOWNERS:** No
+- **Dependencies:** `MNT-06`, `MNT-12` *(`MNT-06` CI secret scan required before leaving spike/shaping; informs `DEV-03` & `DEV-04`)* | **CODEOWNERS:** No
 
 **Why It Matters (Evidence):**
 Shipping an Android app introduces platform tooling, app-store compliance, signing, and offline-vs-online state decisions that should be evaluated in a time-boxed spike before committing development effort.
@@ -384,7 +404,7 @@ End users currently need Python installed to run `guess.py`. Packaging the origi
 
 | Slice | Target Items | Goal |
 | :--- | :--- | :--- |
-| **Release 1 — Baseline Safety & Test Net** *(Approved — 3 Waves)* | **Wave 1 (parallel):** `MNT-01`, `MNT-02`, `MNT-05`, `MNT-12`<br>**Wave 2 (serial on `test_guess.py`):** `MNT-03` + `MNT-09` *(unit tests in `test_guess.py`, NOT `tests/acceptance/`, because `acceptance-check.yml` enforces red-on-base!)*<br>**Wave 3 (serial on `guess.py` / `python-tests.yml`):** `MNT-04` *(only `guess.py` edit in R1; true red-on-base in `tests/acceptance/`)* → `MNT-07` *(closeout `--fail-under=<N>` from measured R1 baseline)* | Audit git history, align local/CI devex, harden workflows, lock game-engine ADR, cover baseline `check_guess()` & replay, fix Unicode `isdigit()` (`"²"`) bug via true ATDD red-on-base, and lock the CI coverage floor. |
+| **Release 1 — Baseline Safety & Test Net** *(Approved — 3 Waves)* | **Wave 1 (parallel):** `MNT-14` *(top priority)*, `MNT-01`, `MNT-02` *(coord w/ `MNT-14` on `README.md`)*, `MNT-05`, `MNT-12`<br>**Wave 2 (serial on `test_guess.py`):** `MNT-03` + `MNT-09` *(unit tests in `test_guess.py`, NOT `tests/acceptance/`, because `acceptance-check.yml` enforces red-on-base!)*<br>**Wave 3 (serial on `guess.py` / `python-tests.yml`):** `MNT-04` *(only `guess.py` edit in R1; true red-on-base in `tests/acceptance/`)* → `MNT-07` *(closeout `--fail-under=<N>` from measured R1 baseline)* | Rewrite `README.md` to showcase the project/AI team, audit git history, align local/CI devex, harden workflows, lock game-engine ADR, cover baseline `check_guess()` & replay, fix Unicode `isdigit()` (`"²"`) bug via true ATDD red-on-base, and lock the CI coverage floor. |
 | **Release 2 — Hardening & Clean Architecture** | `MNT-06`, `MNT-08`, `MNT-10`, `MNT-11`, `MNT-13` | Add CI secret scanning, fix Windows `cp1252` stdout boundary, refactor recursive replay to iterative loop, enforce `1–100` range validation, and decouple core logic behind `MNT-12` ADR. |
 | **Release 3 — Core Product Enhancements & Discovery** | `DEV-01`, `DEV-02`, `DEV-05`, `DEV-06`, `DEV-07`, `DEV-08` | Deliver configurable difficulty / max-attempts and session stats; create brand assets (`DEV-05`, incl. `.ico` export for `DEV-09`) in parallel with time-boxed feasibility spikes for Roblox (`DEV-06`), Multiplayer (`DEV-07`), and Android (`DEV-08`). |
 | **Release 4 — Distribution, Online Experience & Persistence** | `DEV-03`, `DEV-04`, `DEV-09` | Ship standalone PC executable (`DEV-09`, using `MNT-08`/`MNT-10` + `DEV-05` `.ico`), browser-playable Web UI (`DEV-03`, using `MNT-12`/`MNT-13` engine + `DEV-05` logo), and persistent hi-score leaderboard (`DEV-04`), informed by `DEV-07`/`DEV-08` spike findings. |
