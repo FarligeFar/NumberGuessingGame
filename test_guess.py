@@ -1,3 +1,6 @@
+from pathlib import Path
+import subprocess
+import sys
 import unittest
 from unittest.mock import call, patch
 import guess  # your game code file name (guess.py)
@@ -77,6 +80,28 @@ class TestGamePlay(unittest.TestCase):
                 self.assertNotIn("\n🔁 Starting a new game...\n", printed_texts)
                 self.assertEqual(printed_texts.count("👋 Thanks for playing!"), 1)
                 self.assertEqual(mock_randint.call_count, 1)
+
+    def test_cli_entrypoint_smoke(self):
+        script_path = Path(__file__).resolve().parent / "guess.py"
+        # Feeding 1..100 guarantees hitting any secret number in 1..100; the next
+        # token (k+1 for k<100, or "no" for k==100) is not yes/y so replay exits.
+        cli_input = "\n".join(str(n) for n in range(1, 101)) + "\nno\n"
+
+        proc = subprocess.run(
+            [sys.executable, "-X", "utf8", str(script_path)],
+            input=cli_input,
+            text=True,
+            encoding="utf-8",
+            capture_output=True,
+            check=False,
+            timeout=5,
+        )
+
+        self.assertEqual(proc.returncode, 0, msg=f"stderr: {proc.stderr}")
+        self.assertEqual(proc.stderr, "")
+        self.assertIn("🎯 Welcome to the Number Guessing Game!", proc.stdout)
+        self.assertIn("Correct!", proc.stdout)
+        self.assertIn("👋 Thanks for playing!", proc.stdout)
 
 # Kør kun testene, hvis denne fil køres direkte (ikke ved import)
 if __name__ == '__main__':

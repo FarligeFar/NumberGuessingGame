@@ -60,6 +60,8 @@ pip install "coverage>=7,<8"
 
 This repository uses a **collaborative, parallel peer engineering team** — not a waterfall assembly line. Roles work concurrently where safe and push back with concrete evidence whenever a spec, test, or diff has a gap.
 
+The team contract, roles, playbooks, and optional ATDD feature were bootstrapped from [`FarligeFar/ai-dev-team`](https://github.com/FarligeFar/ai-dev-team) (`ai-dev-team@4aadba8`, commit `dd98f2d`) with the Google Antigravity adapter enabled in [`.agents/`](./.agents/) and the strict ATDD workflow turned on.
+
 ### Peer Roles
 
 | Role | Prompt | Primary Scope | Write Boundary |
@@ -71,7 +73,7 @@ This repository uses a **collaborative, parallel peer engineering team** — not
 
 ### Strict ATDD-Only Policy (No Waivers)
 
-Every change follows the **6-step Acceptance-Driven Development loop** in [`features/acceptance-driven-dev/atdd-loop.md`](./features/acceptance-driven-dev/atdd-loop.md):
+Every change follows the **Step 0 + 6-step Acceptance-Driven Development loop** in [`features/acceptance-driven-dev/atdd-loop.md`](./features/acceptance-driven-dev/atdd-loop.md):
 
 1. **Step 0 — Contract Lock** (`Architect` / Human Lead): Define public signatures, error behavior, and determinism strategy.
 2. **Step 1 — Black-Box Tests First** (`QA Tester`): Write Given/When/Then scenarios in `tests/acceptance/` against the contract, not internals.

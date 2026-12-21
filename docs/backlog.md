@@ -56,6 +56,7 @@
 | `MNT-30` | Add wave-entry confidence & file-ownership checklist to `docs/orchestration-guide.md` | Maintenance | `docs`, `devex` | P3 | XS | Backlog | Architect | Architect | None *(complements `MNT-16`)* |
 | `MNT-31` | Add stdlib pre-flight environment checker (`scripts/preflight.py`) | Maintenance | `devex`, `tech` | P3 | XS | Backlog | Engineer | Engineer | None |
 | `MNT-32` | Add stdlib Markdown relative-link checker + fix `README.md:72-81` prose nit | Maintenance | `docs`, `ci`, `test` | P3 | XS | Backlog | Reviewer | Reviewer | None |
+| `MNT-33` | Credit & document `ai-dev-team` origins in `README.md` | Maintenance | `docs` | P2 | XS | Backlog | Engineer | PO | None |
 
 ### New Development
 
@@ -534,6 +535,23 @@ As documentation grows (`docs/adr/`, `docs/retrospectives/`, `docs/release-notes
 
 ---
 
+### `MNT-33` — Credit & document `ai-dev-team` origins in `README.md`
+- **ID:** `MNT-33` | **Group:** `Maintenance` | **Labels:** `docs`
+- **Priority:** `P2` | **Size:** `XS` | **Status:** `Backlog`
+- **Proposed By:** `PO` | **Lead Role:** `Engineer`
+- **Dependencies:** None | **CODEOWNERS:** No
+
+**Why It Matters (Evidence):**
+`README.md` currently documents the AI dev team setup, roles, and ATDD loop, but makes **zero mention** of its origin repository: `https://github.com/FarligeFar/ai-dev-team` (bootstrapped from `ai-dev-team@4aadba8` in commit `dd98f2d` with the Antigravity adapter and ATDD enabled).
+
+**Draft ATDD Acceptance Criteria:**
+- **Given** the AI Dev Team section in `README.md`, **when** reviewed as a front-door entry point, **then**:
+  1. It credits and links `https://github.com/FarligeFar/ai-dev-team`.
+  2. It briefly explains how the team was adopted/bootstrapped into this repo (baseline `ai-dev-team@4aadba8`, commit `dd98f2d`, Antigravity adapter in `.agents/`, ATDD enabled).
+  3. All existing relative links remain valid *(note: the `README.md:72-81` prose nit `"6-step loop"` vs. 7 bullets may be noted for a clean co-edit or left in `MNT-32`)*.
+
+---
+
 ## New Development Backlog
 
 ### `DEV-01` — Configurable difficulty / range & optional max-attempts limit
@@ -675,7 +693,7 @@ End users currently need Python installed to run `guess.py`. Packaging the origi
 | Slice | Target Items | Goal |
 | :--- | :--- | :--- |
 | **Release 1 — Baseline Safety & Test Net** *(**`Done`** — 3 Waves, 9/9 items)* | **Wave 1 — `Done (PR #5, fed119f)`:** `MNT-14`, `MNT-01`, `MNT-02`, `MNT-05`, `MNT-12`<br>**Wave 2 — `Done (PR #7, ec2fd7f / merged fe9133d)`:** `MNT-03` + `MNT-09` *(unit tests in `test_guess.py`)*<br>**Wave 3 — `Done`:** `MNT-04` *(PR #8, `aa0895c` / merged `60ad2c7`)* → `MNT-07` *(PR #9, `75b28a4` / merged `fcfd3ee`, `--fail-under=90`)* | Rewrite `README.md` to showcase the project/AI team, audit git history, align local/CI devex, harden workflows, lock game-engine ADR, cover baseline `check_guess()` & replay, fix Unicode `isdigit()` (`"²"`) bug via true ATDD red-on-base, and lock the CI coverage floor (`--fail-under=90`). |
-| **Release 2 — *"Rock-Solid Game & Hardened CI"*** *(PO-locked 8-item scope)* | 1. `MNT-15` + `MNT-28` *(bundled 1 workflow PR: Node.js 24 majors + immutable SHA pinning)*<br>2. `MNT-06` *(automated PR secret scanning via `gitleaks`, read-only)*<br>3. `MNT-19` *(`.github/pull_request_template.md`, parallel)*<br>4. `MNT-27` *(unmocked CLI subprocess smoke test in `test_guess.py`)*<br>5. `MNT-08` *(Windows `cp1252` emoji safety at stdout boundary — serial on `guess.py`)*<br>6. `MNT-10` *(iterative replay loop — serial on `guess.py`)*<br>7. `MNT-11` *(reject out-of-range `1–100` without counting an attempt — serial on `guess.py`)*<br>8. `MNT-13` *(capstone refactor: decouple core logic from CLI I/O — after `MNT-08`, `MNT-10`, `MNT-11`)*<br>*Deferred to Release 3+: `MNT-16`–`MNT-18`, `MNT-20`–`MNT-26`, `MNT-29`–`MNT-32`, and `DEV-01`–`DEV-09`.* | Harden CI/workflows and add PR template & real CLI smoke test, fix `cp1252` stdout boundary, iterative replay loop, and `1–100` range validation serially on `guess.py`, then decouple core logic behind `MNT-12` ADR to unblock R3/R4. |
+| **Release 2 — *"Rock-Solid Game & Hardened CI"*** *(PO-locked 9-item scope)* | 1. `MNT-15` + `MNT-28` *(bundled 1 workflow PR: Node.js 24 majors + immutable SHA pinning)*<br>2. `MNT-06` *(automated PR secret scanning via `gitleaks`, read-only)*<br>3. `MNT-19` *(`.github/pull_request_template.md`, parallel)*<br>4. `MNT-33` *(credit & document `ai-dev-team` origins in `README.md`, parallel)*<br>5. `MNT-27` *(unmocked CLI subprocess smoke test in `test_guess.py`)*<br>6. `MNT-08` *(Windows `cp1252` emoji safety at stdout boundary — serial on `guess.py`)*<br>7. `MNT-10` *(iterative replay loop — serial on `guess.py`)*<br>8. `MNT-11` *(reject out-of-range `1–100` without counting an attempt — serial on `guess.py`)*<br>9. `MNT-13` *(capstone refactor: decouple core logic from CLI I/O — after `MNT-08`, `MNT-10`, `MNT-11`)*<br>*Deferred to Release 3+: `MNT-16`–`MNT-18`, `MNT-20`–`MNT-26`, `MNT-29`–`MNT-32`, and `DEV-01`–`DEV-09`.* | Harden CI/workflows and add PR template, `ai-dev-team` attribution in `README.md`, & real CLI smoke test, fix `cp1252` stdout boundary, iterative replay loop, and `1–100` range validation serially on `guess.py`, then decouple core logic behind `MNT-12` ADR to unblock R3/R4. |
 | **Release 3 — Core Product Enhancements & Discovery** | `DEV-01`, `DEV-02`, `DEV-05`, `DEV-06`, `DEV-07`, `DEV-08` | Deliver configurable difficulty / max-attempts and session stats; create brand assets (`DEV-05`, incl. `.ico` export for `DEV-09`) in parallel with time-boxed feasibility spikes for Roblox (`DEV-06`), Multiplayer (`DEV-07`), and Android (`DEV-08`). |
 | **Release 4 — Distribution, Online Experience & Persistence** | `DEV-03`, `DEV-04`, `DEV-09` | Ship standalone PC executable (`DEV-09`, using `MNT-08`/`MNT-10` + `DEV-05` `.ico`), browser-playable Web UI (`DEV-03`, using `MNT-12`/`MNT-13` engine + `DEV-05` logo), and persistent hi-score leaderboard (`DEV-04`), informed by `DEV-07`/`DEV-08` spike findings. |
 
