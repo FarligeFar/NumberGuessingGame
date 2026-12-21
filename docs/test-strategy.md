@@ -54,3 +54,24 @@ For a quick human sanity check, run `python guess.py` and verify:
 - **Directional hints:** Valid wrong guesses return `"Too low"` / `"Too high"` guidance.
 - **Win & replay reset:** Guessing the secret number prints `"Correct!"`, and replying `yes` (or `y`) starts a fresh round with attempts reset.
 - **Clean exit:** Replying `no` exits cleanly with the goodbye message and no traceback or encoding error.
+
+---
+
+## 5. Test Pyramid Guardrail
+
+Track the test pyramid by **execution layer and speed**, not by directory name. `tests/acceptance/` holds fast in-process ATDD contracts required by [`acceptance-check.yml`](../.github/workflows/acceptance-check.yml), not solely slow E2E tests.
+
+### R3 Baseline Snapshot (`46` tests, `~2.6s`)
+
+| Layer | Count | Share |
+| :--- | ---: | ---: |
+| **Unit / static checks** | `22` | `48%` |
+| **Integration / tooling** | `18` | `39%` |
+| **True game E2E (subprocess)** | `6` | `13%` |
+
+### Forward-Looking Sizing Rule (`DEV-03` Web UI & `DEV-10` Backend)
+
+- Keep `tests/acceptance/` to **1–5 lean black-box contract/journey tests per feature** to avoid [`CODEOWNERS`](../.github/CODEOWNERS) friction and brittle coupling.
+- Put **exhaustive edge-case matrices and internal helper unit tests** in root `test_*.py`.
+- Reserve slow browser/API E2E tests for a thin set of critical user journeys.
+- Do **not** mass-move existing locked acceptance tests (preserves [`acceptance-check.yml`](../.github/workflows/acceptance-check.yml) history).

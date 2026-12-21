@@ -1,3 +1,4 @@
+import argparse
 from collections.abc import Callable
 from dataclasses import dataclass, field
 import random
@@ -14,10 +15,27 @@ class GameConfig:
     max_attempts: int | None = None
 
     def __post_init__(self) -> None:
+        if isinstance(self.min_val, bool) or not isinstance(self.min_val, int):
+            raise ValueError("min_val must be an integer")
+        if isinstance(self.max_val, bool) or not isinstance(self.max_val, int):
+            raise ValueError("max_val must be an integer")
+        if self.max_attempts is not None and (
+            isinstance(self.max_attempts, bool) or not isinstance(self.max_attempts, int)
+        ):
+            raise ValueError("max_attempts must be an integer when specified")
+        if self.min_val < 0:
+            raise ValueError("min_val must be non-negative")
         if self.min_val > self.max_val:
             raise ValueError("min_val must be less than or equal to max_val")
         if self.max_attempts is not None and self.max_attempts < 1:
             raise ValueError("max_attempts must be at least 1 when specified")
+
+
+DIFFICULTY_PRESETS: dict[str, GameConfig] = {
+    "easy": GameConfig(min_val=1, max_val=50, max_attempts=10),
+    "medium": GameConfig(min_val=1, max_val=100, max_attempts=7),
+    "hard": GameConfig(min_val=1, max_val=500, max_attempts=10),
+}
 
 
 @dataclass
@@ -136,19 +154,45 @@ def submit_guess(state: RoundState, raw: str) -> GuessResult:
     )
 
 
-def play_game():
+def _parse_cli_args(argv: list[str] | None = None) -> GameConfig:
+    parser = argparse.ArgumentParser(description="Play the Number Guessing Game.")
+    parser.add_argument(
+        "--difficulty",
+        choices=("easy", "medium", "hard"),
+        help="Difficulty preset (easy, medium, hard).",
+    )
+    parser.add_argument("--min", dest="min_val", type=int, help="Minimum secret number.")
+    parser.add_argument("--max", dest="max_val", type=int, help="Maximum secret number.")
+    parser.add_argument(
+        "--max-attempts",
+        dest="max_attempts",
+        type=int,
+        help="Maximum number of valid guesses per round.",
+    )
+    args = parser.parse_args(argv)
+    base = DIFFICULTY_PRESETS[args.difficulty] if args.difficulty is not None else GameConfig()
+    min_val = base.min_val if args.min_val is None else args.min_val
+    max_val = base.max_val if args.max_val is None else args.max_val
+    max_attempts = base.max_attempts if args.max_attempts is None else args.max_attempts
+    try:
+        return GameConfig(min_val=min_val, max_val=max_val, max_attempts=max_attempts)
+    except ValueError as exc:
+        parser.error(str(exc))
+
+
+def play_game(config: GameConfig | None = None):
     if hasattr(sys.stdout, "reconfigure"):
         try:
             sys.stdout.reconfigure(errors="replace")
         except (AttributeError, OSError, ValueError):
             pass
 
-    config = GameConfig()
+    cfg = GameConfig() if config is None else config
     while True:
         print("🎯 Welcome to the Number Guessing Game!")
-        print(f"I'm thinking of a number between {config.min_val} and {config.max_val}.")
+        print(f"I'm thinking of a number between {cfg.min_val} and {cfg.max_val}.")
 
-        state = new_round(config)
+        state = new_round(cfg)
 
         while not state.finished:
             guess_input = input("Take a guess: ")
@@ -157,6 +201,9 @@ def play_game():
                 print(
                     f"✅ {result.message} You guessed it in {result.attempts} attempts. Well done!"
                 )
+            elif result.round_over and not result.won:
+                print(result.message)
+                print(f"❌ Out of attempts! The secret number was {state.secret_number}.")
             else:
                 print(result.message)
 
@@ -169,4 +216,4 @@ def play_game():
 
 
 if __name__ == "__main__":
-    play_game()
+    play_game(_parse_cli_args())
