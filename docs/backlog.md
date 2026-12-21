@@ -1,7 +1,7 @@
 # NumberGuessingGame — Product & Engineering Backlog
 
 - **Last Updated:** `2026-12-21`
-- **Baseline Commit:** `fb30a35` (`main`, post-PR #18)
+- **Baseline Commit:** `7de5eff` (`main`, post-PR #21)
 - **Process Policy:** **ATDD-only — no waivers.** Every item follows the 6-step Acceptance-Driven Development loop in [`features/acceptance-driven-dev/atdd-loop.md`](../features/acceptance-driven-dev/atdd-loop.md) (contract lock → black-box acceptance tests → shortcut audit → red on base → human approval → implementation & verification receipt). For docs-only/process-only items (`MNT-01`, `MNT-02`, `MNT-12`), acceptance criteria are verified as black-box checklist assertions during review. For time-boxed **`spike`** items (`DEV-06`, `DEV-07`, `DEV-08`), the deliverable is a decision doc/ADR under `docs/` verified against explicit exit criteria (no production code merged in the spike PR).
 
 ---
@@ -39,32 +39,34 @@
 | `MNT-13` | Decouple core game logic from CLI I/O (`input`/`print`/`random`) | Maintenance | `tech`, `test` | P2 | S | Done *(PR #17)* | Engineer | Engineer | `MNT-04`, `MNT-08`, `MNT-10`, `MNT-11`, `MNT-12` |
 | `MNT-14` | Rewrite `README.md` to showcase game, AI dev team & ATDD workflow | Maintenance | `docs`, `devex` | P1 | S | Done *(PR #5)* | Engineer | PO | None *(soft overlap: `MNT-02`)* |
 | `MNT-15` | Bump GitHub Actions (`checkout`, `setup-python`) to Node.js 24-native majors | Maintenance | `ci`, `tech` | P2 | XS | Done *(PR #17)* | Engineer | PO / Team | `MNT-05` *(serialize w/ `MNT-07`)* |
-| `MNT-16` | Add explicit `Test Target` field to backlog card & ATDD Step 0 template | Maintenance | `docs`, `devex` | P2 | XS | Backlog | Architect | Architect + QA Tester | None |
+| `MNT-16` | Add explicit `Test Target` field to backlog card & ATDD Step 0 template | Maintenance | `docs`, `devex` | P2 | XS | Done *(PR #20, b121ed0)* | Architect | Architect + QA Tester | None |
 | `MNT-17` | Standardize Reviewer Step 6 handoff packet in `playbooks/pr-checklist.md` | Maintenance | `docs`, `devex` | P3 | XS | Backlog | Reviewer | Reviewer | None |
 | `MNT-18` | Document local bootstrap check & Antigravity `define_subagent` flag matrix | Maintenance | `docs`, `devex` | P3 | XS | Backlog | Engineer | Engineer + QA Tester | `MNT-02` |
 | `MNT-19` | Add `.github/pull_request_template.md` | Maintenance | `docs`, `devex` | P2 | XS | Done *(PR #13)* | Reviewer | Reviewer | `MNT-17` (soft) |
-| `MNT-20` | Add short Test Strategy note (`test_guess.py` vs `tests/acceptance/`, `htmlcov/`, smoke check) | Maintenance | `docs`, `test` | P2 | XS | Backlog | QA Tester | QA Tester | `MNT-16` (soft) |
+| `MNT-20` | Add short Test Strategy note (`test_guess.py` vs `tests/acceptance/`, `htmlcov/`, smoke check) | Maintenance | `docs`, `test` | P2 | XS | Done *(PR #20, b121ed0; Test Pyramid Guardrail updated in PR #21, 7de5eff)* | QA Tester | QA Tester | `MNT-16` (soft) |
 | `MNT-21` | Add Windows `py -3.12` vs `python` & `cp1252` troubleshooting note | Maintenance | `docs`, `devex` | P2 | XS | Backlog | Engineer | Engineer | None *(revisit after `MNT-08`)* |
-| `MNT-22` | Add `LICENSE` file *(required before R3/R4 public distribution)* | Maintenance | `docs`, `tech` | P2 | XS | Ready *(R3 candidate — PO decision resolved)* | Architect / PO | Reviewer | None *(PO chose MIT, Copyright (c) 2026 FarligeFar)* |
+| `MNT-22` | Add `LICENSE` file *(required before R3/R4 public distribution)* | Maintenance | `docs`, `tech` | P2 | XS | Done *(PR #20, b121ed0 — MIT, Copyright (c) 2026 FarligeFar)* | Architect / PO | Reviewer | None *(PO chose MIT, Copyright (c) 2026 FarligeFar)* |
 | `MNT-23` | Add `SECURITY.md` vulnerability reporting policy *(required before R3/R4 online play)* | Maintenance | `docs`, `security` | P2 | XS | Backlog | Reviewer | Reviewer | `MNT-06` (soft) |
 | `MNT-24` | Add `CHANGELOG.md` & `docs/release-process.md` | Maintenance | `docs`, `devex` | P3 | S | Backlog | Engineer | Engineer | None |
-| `MNT-25` | Add `docs/architecture.md` | Maintenance | `docs`, `tech` | P3 | S | Backlog | Architect | Engineer | `MNT-13` |
+| `MNT-25` | Add `docs/architecture.md` | Maintenance | `docs`, `tech` | P3 | S | Done *(PR #21, 7de5eff)* | Architect | Engineer | `MNT-13` |
 | `MNT-26` | Add `CONTRIBUTING.md` & updated Player CLI Guide | Maintenance | `docs` | P3 | S | Backlog | Engineer | Reviewer + Engineer | `MNT-04`, `MNT-08`, `MNT-11` |
 | `MNT-27` | Unmocked CLI subprocess smoke test | Maintenance | `test`, `ci` | P2 | XS | Done *(PR #13)* | QA Tester | QA Tester | None |
 | `MNT-28` | Pin GitHub Actions (`uses:`) to immutable commit SHAs | Maintenance | `security`, `ci` | P2 | XS | Done *(PR #17)* | Reviewer / Engineer | Reviewer | `MNT-15` *(do together or right after Node.js 24 bump)* |
-| `MNT-29` | Add `actionlint` workflow validation in CI | Maintenance | `ci`, `test`, `security` | P3 | XS | Backlog | QA Tester | QA Tester | None *(serialize on workflows)* |
+| `MNT-29` | Add `actionlint` workflow validation in CI | Maintenance | `ci`, `test`, `security` | P3 | XS | Done *(PR #20, b121ed0 — actionlint v1.7.12 + SHA-256 verified)* | QA Tester | QA Tester | None *(serialize on workflows)* |
 | `MNT-30` | Add wave-entry confidence & file-ownership checklist to `docs/orchestration-guide.md` | Maintenance | `docs`, `devex` | P3 | XS | Backlog | Architect | Architect | None *(complements `MNT-16`)* |
 | `MNT-31` | Add stdlib pre-flight environment checker (`scripts/preflight.py`) | Maintenance | `devex`, `tech` | P3 | XS | Backlog | Engineer | Engineer | None |
 | `MNT-32` | Add stdlib Markdown relative-link checker + fix `README.md:72-81` prose nit | Maintenance | `docs`, `ci`, `test` | P3 | XS | Backlog | Reviewer | Reviewer | None |
 | `MNT-33` | Credit & document `ai-dev-team` origins in `README.md` | Maintenance | `docs` | P2 | XS | Done *(PR #13)* | Engineer | PO | None |
-| `MNT-34` | Give `submit_guess()` a dedicated post-finish status | Maintenance | `tech`, `test` | P3 | XS | Backlog | Engineer | Reviewer | `MNT-13` *(soft before `DEV-01`)* |
-| `MNT-35` | Promote `ADR-001` from `Proposed` to `Accepted` & sync with final `MNT-13` API | Maintenance | `docs`, `tech` | P3 | XS | Backlog | Architect | Architect | `MNT-13` |
+| `MNT-34` | Give `submit_guess()` a dedicated post-finish status | Maintenance | `tech`, `test` | P3 | XS | Done *(PR #20, b121ed0)* | Engineer | Reviewer | `MNT-13` *(soft before `DEV-01`)* |
+| `MNT-35` | Promote `ADR-001` from `Proposed` to `Accepted` & sync with final `MNT-13` API | Maintenance | `docs`, `tech` | P3 | XS | Done *(PR #20, b121ed0; 2-line round_over sync in PR #21, 7de5eff)* | Architect | Architect | `MNT-13` |
+| `MNT-36` | Scope-based AT runner & reuse-first policy | Maintenance | `ci`, `test`, `docs` | P1 | XS | Backlog | QA Tester | PO / QA Manager | None |
+| `MNT-37` | Split `Done` items from `docs/backlog.md` into compact `docs/features.md` with code & test links | Maintenance | `docs`, `devex`, `test` | P1 | S | Backlog | Architect | PO / QA Manager | None *(pair with `MNT-36` & `MNT-32` link checker)* |
 
 ### New Development
 
 | ID | Title | Group | Labels | Priority | Size | Status | Lead Role | Proposed By | Dependencies |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `DEV-01` | Configurable difficulty / range & optional max-attempts limit | New Development | `feature`, `test` | P3 | M | Backlog | Engineer | Engineer | `MNT-11`, `MNT-12`, `MNT-13` |
+| `DEV-01` | Configurable difficulty / range & optional max-attempts limit | New Development | `feature`, `test` | P3 | M | Done *(PR #21, 7de5eff — DIFFICULTY_PRESETS, argparse CLI, loss reveal, GameConfig fixes)* | Engineer | Engineer | `MNT-11`, `MNT-12`, `MNT-13` |
 | `DEV-02` | Session score & win-streak tracking across replays *(Needs PO Shaping)* | New Development | `feature`, `test` | P3 | S | Backlog | Architect | Architect | `MNT-10`, `MNT-13` |
 | `DEV-03` | Web-based UI (play online) *(MVP: Option A — Static HTML/CSS/JS on GitHub Pages; Option B → `DEV-10`)* | New Development | `feature`, `ui` | P3 | M | Backlog | Architect | PO | `MNT-06`, `MNT-12`, `MNT-13` |
 | `DEV-04` | Hi-score list (leaderboard) *(Needs PO Shaping)* | New Development | `feature`, `tech`, `test` | P3 | M | Backlog | Engineer | PO | `MNT-06`, `MNT-12`, `MNT-13` |
@@ -302,7 +304,7 @@ PR #5 (`release-1/wave-1`, `fed119f`) surfaced a non-blocking GitHub Actions **N
 
 ### `MNT-16` — Add explicit `Test Target` field to backlog card & ATDD Step 0 template
 - **ID:** `MNT-16` | **Group:** `Maintenance` | **Labels:** `docs`, `devex`
-- **Priority:** `P2` | **Size:** `XS` | **Status:** `Backlog`
+- **Priority:** `P2` | **Size:** `XS` | **Status:** `Done` *(PR #20, b121ed0)*
 - **Proposed By:** `Architect + QA Tester` | **Lead Role:** `Architect`
 - **Dependencies:** None | **CODEOWNERS:** No
 
@@ -358,7 +360,7 @@ The repo has no PR template, so PR descriptions vary in whether they include ATD
 
 ### `MNT-20` — Add short Test Strategy note
 - **ID:** `MNT-20` | **Group:** `Maintenance` | **Labels:** `docs`, `test`
-- **Priority:** `P2` | **Size:** `XS` | **Status:** `Backlog`
+- **Priority:** `P2` | **Size:** `XS` | **Status:** `Done` *(PR #20, b121ed0; Test Pyramid Guardrail updated in PR #21, 7de5eff)*
 - **Proposed By:** `QA Tester` | **Lead Role:** `QA Tester`
 - **Dependencies:** `MNT-16` (soft) | **CODEOWNERS:** No
 
@@ -386,7 +388,7 @@ On Windows PowerShell 5.1, `python` may resolve to the wrong interpreter or Stor
 
 ### `MNT-22` — Add `LICENSE` file *(required before R3/R4 public distribution)*
 - **ID:** `MNT-22` | **Group:** `Maintenance` | **Labels:** `docs`, `tech`
-- **Priority:** `P2` | **Size:** `XS` | **Status:** `Ready` *(R3 candidate — PO decision resolved)*
+- **Priority:** `P2` | **Size:** `XS` | **Status:** `Done` *(PR #20, b121ed0 — MIT, Copyright (c) 2026 FarligeFar)*
 - **Proposed By:** `Reviewer` | **Lead Role:** `Architect` / `PO`
 - **Dependencies:** None *(PO chose MIT, Copyright (c) 2026 FarligeFar)* | **CODEOWNERS:** No
 
@@ -428,7 +430,7 @@ Release notes currently live under `docs/release-notes/` (starting with `r1-wave
 
 ### `MNT-25` — Add `docs/architecture.md`
 - **ID:** `MNT-25` | **Group:** `Maintenance` | **Labels:** `docs`, `tech`
-- **Priority:** `P3` | **Size:** `S` | **Status:** `Backlog`
+- **Priority:** `P3` | **Size:** `S` | **Status:** `Done` *(PR #21, 7de5eff)*
 - **Proposed By:** `Engineer` | **Lead Role:** `Architect`
 - **Dependencies:** `MNT-13` | **CODEOWNERS:** No
 
@@ -484,7 +486,7 @@ Workflows currently reference mutable version tags (e.g., `@v4`), leaving CI exp
 
 ### `MNT-29` — Add `actionlint` workflow validation in CI
 - **ID:** `MNT-29` | **Group:** `Maintenance` | **Labels:** `ci`, `test`, `security`
-- **Priority:** `P3` | **Size:** `XS` | **Status:** `Backlog`
+- **Priority:** `P3` | **Size:** `XS` | **Status:** `Done` *(PR #20, b121ed0 — actionlint v1.7.12 + SHA-256 verified)*
 - **Proposed By:** `QA Tester` | **Lead Role:** `QA Tester`
 - **Dependencies:** None *(serialize on workflows)* | **CODEOWNERS:** Yes (`/.github/workflows/`)
 
@@ -557,7 +559,7 @@ As documentation grows (`docs/adr/`, `docs/retrospectives/`, `docs/release-notes
 
 ### `MNT-34` — Give `submit_guess()` a dedicated post-finish status
 - **ID:** `MNT-34` | **Group:** `Maintenance` | **Labels:** `tech`, `test`
-- **Priority:** `P3` | **Size:** `XS` | **Status:** `Backlog`
+- **Priority:** `P3` | **Size:** `XS` | **Status:** `Done` *(PR #20, b121ed0)*
 - **Proposed By:** `Reviewer` | **Lead Role:** `Engineer`
 - **Dependencies:** `MNT-13` *(soft before `DEV-01`)* | **CODEOWNERS:** No
 
@@ -571,7 +573,7 @@ As documentation grows (`docs/adr/`, `docs/retrospectives/`, `docs/release-notes
 
 ### `MNT-35` — Promote `ADR-001` from `Proposed` to `Accepted` & sync with final `MNT-13` API
 - **ID:** `MNT-35` | **Group:** `Maintenance` | **Labels:** `docs`, `tech`
-- **Priority:** `P3` | **Size:** `XS` | **Status:** `Backlog`
+- **Priority:** `P3` | **Size:** `XS` | **Status:** `Done` *(PR #20, b121ed0; 2-line round_over sync in PR #21, 7de5eff)*
 - **Proposed By:** `Architect` | **Lead Role:** `Architect`
 - **Dependencies:** `MNT-13` | **CODEOWNERS:** No
 
@@ -583,11 +585,44 @@ Now that `MNT-13` is live on `main` (`6f750fd`), `docs/adr/001-game-engine-contr
 
 ---
 
+### `MNT-36` — Scope-based AT runner & reuse-first policy
+- **ID:** `MNT-36` | **Group:** `Maintenance` | **Labels:** `ci`, `test`, `docs`
+- **Priority:** `P1` | **Size:** `XS` | **Status:** `Backlog`
+- **Proposed By:** `PO / QA Manager` | **Lead Role:** `QA Tester`
+- **Dependencies:** None | **CODEOWNERS:** Yes (`/.github/workflows/`)
+- **Test Target:** `doc/spike checklist` *(+ CI PR check)*
+
+**Why It Matters (Evidence):**
+Running the entire `tests/acceptance/` suite on every PR and adding a new AT file for every change to an existing feature wastes CI time and review tokens. Adopting a reuse-first policy with scoped AT execution keeps feedback fast and lean heading into Release 4.
+
+**Draft ATDD Acceptance Criteria:**
+- **Given** a requirement change on an existing feature, **when** updating acceptance tests, **then** its existing `tests/acceptance/test_*.py` file is updated and only that scoped file is run; new AT files are added only for new features.
+- **Given** `.github/workflows/acceptance-check.yml`, **when** a PR runs the acceptance check, **then** it runs only changed/added `tests/acceptance/test_*.py` files to save time and tokens.
+- **Given** `docs/test-strategy.md`, **when** reviewed, **then** the reuse-first and scoped AT runner rule is clearly documented.
+
+---
+
+### `MNT-37` — Split `Done` items from `docs/backlog.md` into compact `docs/features.md` with code & test links
+- **ID:** `MNT-37` | **Group:** `Maintenance` | **Labels:** `docs`, `devex`, `test`
+- **Priority:** `P1` | **Size:** `S` | **Status:** `Backlog`
+- **Proposed By:** `PO / QA Manager` | **Lead Role:** `Architect`
+- **Dependencies:** None *(pair with `MNT-36` & `MNT-32` link checker)* | **CODEOWNERS:** No
+- **Test Target:** `doc/spike checklist`
+
+**Why It Matters (Evidence):**
+Keeping all completed item cards inline inflates `docs/backlog.md` to ~16–18k tokens per read. Moving `Done` items into a compact `docs/features.md` index cuts `docs/backlog.md` roughly in half (~16–18k → ~8–10k tokens per read) while keeping shipped capabilities traceable to code and tests.
+
+**Draft ATDD Acceptance Criteria:**
+- **Given** `docs/features.md`, **when** `Done` items are migrated out of `docs/backlog.md`, **then** `docs/features.md` uses compact columns: `ID | Capability | Code / Entrypoint | Locked Test(s) & Layer | Scoped Run Command | PR / Release / ADR`, and detailed release prose remains in `docs/release-notes/`.
+- **Given** inbound `#anchor` links from `docs/retrospectives/`, `docs/release-notes/`, and `docs/adr/001-game-engine-contract.md`, **when** the split is applied, **then** all inbound `#anchor` links are preserved or updated with zero broken references.
+
+---
+
 ## New Development Backlog
 
 ### `DEV-01` — Configurable difficulty / range & optional max-attempts limit
 - **ID:** `DEV-01` | **Group:** `New Development` | **Labels:** `feature`, `test`
-- **Priority:** `P3` | **Size:** `M` | **Status:** `Backlog`
+- **Priority:** `P3` | **Size:** `M` | **Status:** `Done` *(PR #21, 7de5eff — DIFFICULTY_PRESETS, argparse CLI, loss reveal, GameConfig fixes)*
 - **Proposed By:** `Engineer` | **Lead Role:** `Engineer`
 - **Dependencies:** `MNT-11`, `MNT-12`, `MNT-13` | **CODEOWNERS:** Yes (`/tests/acceptance/`)
 
@@ -741,8 +776,8 @@ While `DEV-03` ships Option A (static HTML/CSS/JS on GitHub Pages with local-onl
 | :--- | :--- | :--- |
 | **Release 1 — Baseline Safety & Test Net** *(**`Done`** — 3 Waves, 9/9 items)* | **Wave 1 — `Done (PR #5, fed119f)`:** `MNT-14`, `MNT-01`, `MNT-02`, `MNT-05`, `MNT-12`<br>**Wave 2 — `Done (PR #7, ec2fd7f / merged fe9133d)`:** `MNT-03` + `MNT-09` *(unit tests in `test_guess.py`)*<br>**Wave 3 — `Done`:** `MNT-04` *(PR #8, `aa0895c` / merged `60ad2c7`)* → `MNT-07` *(PR #9, `75b28a4` / merged `fcfd3ee`, `--fail-under=90`)* | Rewrite `README.md` to showcase the project/AI team, audit git history, align local/CI devex, harden workflows, lock game-engine ADR, cover baseline `check_guess()` & replay, fix Unicode `isdigit()` (`"²"`) bug via true ATDD red-on-base, and lock the CI coverage floor (`--fail-under=90`). |
 | **Release 2 — *"Rock-Solid Game & Hardened CI"*** *(**`Done`** — PR #13–#17, `6f750fd`)* | 1. `MNT-15` + `MNT-28` *(**`Done`** PR #17, `6f750fd`: Node.js 24 majors + immutable SHA pinning)*<br>2. `MNT-06` *(**`Done`** PR #17, `6f750fd`: automated PR secret scanning via `gitleaks`, read-only)*<br>3. `MNT-19` *(**`Done`** PR #13, `a4eb329`: `.github/pull_request_template.md`)*<br>4. `MNT-33` *(**`Done`** PR #13, `a4eb329`: credit & document `ai-dev-team` origins in `README.md`)*<br>5. `MNT-27` *(**`Done`** PR #13, `a4eb329`: unmocked CLI subprocess smoke test in `test_guess.py`)*<br>6. `MNT-08` *(**`Done`** PR #14, `27c798c`: Windows `cp1252` emoji safety at stdout boundary)*<br>7. `MNT-10` *(**`Done`** PR #15, `2879560`: iterative replay loop)*<br>8. `MNT-11` *(**`Done`** PR #16, `6b73037`: reject out-of-range `1–100` without counting an attempt)*<br>9. `MNT-13` *(**`Done`** PR #17, `6f750fd`: decouple core logic from CLI I/O)*<br>*Deferred to Release 3+: `MNT-16`–`MNT-18`, `MNT-20`–`MNT-26`, `MNT-29`–`MNT-32`, `MNT-34`–`MNT-35`, and `DEV-01`–`DEV-09`.* | Harden CI/workflows and add PR template, `ai-dev-team` attribution in `README.md`, & real CLI smoke test, fix `cp1252` stdout boundary, iterative replay loop, and `1–100` range validation serially on `guess.py`, then decouple core logic behind `MNT-12` ADR to unblock R3/R4. |
-| **Release 3 — Core Product Enhancements & Discovery** | `DEV-01`, `DEV-02`, `DEV-05`, `DEV-06`, `DEV-07`, `DEV-08` | Deliver configurable difficulty / max-attempts and session stats; create brand assets (`DEV-05`, incl. `.ico` export for `DEV-09`) in parallel with time-boxed feasibility spikes for Roblox (`DEV-06`), Multiplayer (`DEV-07`), and Android (`DEV-08`). |
-| **Release 4 — Distribution, Online Experience & Persistence** | `DEV-03`, `DEV-04`, `DEV-09` | Ship standalone PC executable (`DEV-09`, using `MNT-08`/`MNT-10` + `DEV-05` `.ico`), browser-playable Web UI (`DEV-03`, using `MNT-12`/`MNT-13` engine + `DEV-05` logo), and persistent hi-score leaderboard (`DEV-04`), informed by `DEV-07`/`DEV-08` spike findings. |
+| **Release 3 — Core Product Enhancements & Discovery** *(**`Done`** — PR #19–#21, `7de5eff`, 8/8 items)* | 1. `MNT-16` *(**`Done`** PR #20, `b121ed0`)*<br>2. `MNT-20` *(**`Done`** PR #20, `b121ed0`; Test Pyramid Guardrail updated in PR #21, `7de5eff`)*<br>3. `MNT-22` *(**`Done`** PR #20, `b121ed0` — MIT, Copyright (c) 2026 FarligeFar)*<br>4. `MNT-29` *(**`Done`** PR #20, `b121ed0` — `actionlint` v1.7.12 + SHA-256 verified)*<br>5. `MNT-34` *(**`Done`** PR #20, `b121ed0`)*<br>6. `MNT-35` *(**`Done`** PR #20, `b121ed0`; 2-line `round_over` sync in PR #21, `7de5eff`)*<br>7. `MNT-25` *(**`Done`** PR #21, `7de5eff`)*<br>8. `DEV-01` *(**`Done`** PR #21, `7de5eff` — `DIFFICULTY_PRESETS`, `argparse` CLI, loss reveal, `GameConfig` fixes)* | Lock `Test Target` & Test Strategy, add MIT `LICENSE`, add `actionlint` CI validation, add dedicated post-finish status (`round_over`), promote `ADR-001` to `Accepted`, document architecture (`docs/architecture.md`), and ship configurable difficulty / range & optional max-attempts (`DEV-01`). |
+| **Release 4 — Distribution, Online Experience & Persistence** | `DEV-03`, `DEV-04`, `DEV-09` *(R4 refinement candidates: `MNT-36`, `MNT-37`, `DEV-10` — future Option B follow-up to `DEV-03`)* | Ship standalone PC executable (`DEV-09`, using `MNT-08`/`MNT-10` + `DEV-05` `.ico`), browser-playable Web UI (`DEV-03`, using `MNT-12`/`MNT-13` engine + `DEV-05` logo), and persistent hi-score leaderboard (`DEV-04`), informed by `DEV-07`/`DEV-08` spike findings. Pair R4 kickoff with high-priority devex/CI refinements `MNT-36` (scope-based AT runner) & `MNT-37` (split `Done` items to `docs/features.md`). |
 
 **Critical Path to R3/R4:** `MNT-04` → `MNT-11` → `MNT-13` *(with `MNT-12` parallel)* → `DEV-01` / `DEV-03` / `DEV-04`.
 
