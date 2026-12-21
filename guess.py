@@ -1,4 +1,5 @@
 import random
+import sys
 
 def check_guess(secret_number, guess):
     if guess < secret_number:
@@ -9,6 +10,12 @@ def check_guess(secret_number, guess):
         return "Correct!"
 
 def play_game():
+    if hasattr(sys.stdout, "reconfigure"):
+        try:
+            sys.stdout.reconfigure(errors="replace")
+        except Exception:
+            pass
+
     print("🎯 Welcome to the Number Guessing Game!")
     print("I'm thinking of a number between 1 and 100.")
     
