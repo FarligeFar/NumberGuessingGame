@@ -373,6 +373,46 @@ class TestWorkflowHardening(unittest.TestCase):
             "python-tests.yml must install a major-pinned coverage package (e.g. 'coverage>=7,<8')",
         )
 
+    def test_python_tests_workflow_enforces_coverage_floor_90(self) -> None:
+        python_tests_path = REPO_ROOT / ".github" / "workflows" / "python-tests.yml"
+        workflow_text = _strip_yaml_comments(python_tests_path.read_text(encoding="utf-8"))
+
+        run_cmd = "coverage run -m unittest discover -v"
+        html_cmd = "coverage html"
+        report_pattern = r"(?m)^\s*coverage\s+report\s+-m\s+--fail-under=90[ \t]*$"
+
+        run_idx = workflow_text.find(run_cmd)
+        self.assertNotEqual(
+            run_idx,
+            -1,
+            f"python-tests.yml must run '{run_cmd}'",
+        )
+        html_idx = workflow_text.find(html_cmd)
+        self.assertNotEqual(
+            html_idx,
+            -1,
+            f"python-tests.yml must invoke '{html_cmd}'",
+        )
+
+        report_match = re.search(report_pattern, workflow_text)
+        self.assertIsNotNone(
+            report_match,
+            "python-tests.yml must invoke 'coverage report -m --fail-under=90' "
+            "(uncommented, exact integer 90)",
+        )
+        self.assertLess(
+            run_idx,
+            report_match.start(),
+            "python-tests.yml must run 'coverage run -m unittest discover -v' before "
+            "'coverage report -m --fail-under=90'",
+        )
+        self.assertLess(
+            report_match.start(),
+            html_idx,
+            "python-tests.yml must invoke 'coverage report -m --fail-under=90' before "
+            "'coverage html'",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
