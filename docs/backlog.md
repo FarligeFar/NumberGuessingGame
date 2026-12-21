@@ -1,7 +1,7 @@
 # NumberGuessingGame — Product & Engineering Backlog
 
 - **Last Updated:** `2026-12-21`
-- **Baseline Commit:** `6f750fd` (`main`, post-PR #17)
+- **Baseline Commit:** `fb30a35` (`main`, post-PR #18)
 - **Process Policy:** **ATDD-only — no waivers.** Every item follows the 6-step Acceptance-Driven Development loop in [`features/acceptance-driven-dev/atdd-loop.md`](../features/acceptance-driven-dev/atdd-loop.md) (contract lock → black-box acceptance tests → shortcut audit → red on base → human approval → implementation & verification receipt). For docs-only/process-only items (`MNT-01`, `MNT-02`, `MNT-12`), acceptance criteria are verified as black-box checklist assertions during review. For time-boxed **`spike`** items (`DEV-06`, `DEV-07`, `DEV-08`), the deliverable is a decision doc/ADR under `docs/` verified against explicit exit criteria (no production code merged in the spike PR).
 
 ---
@@ -45,7 +45,7 @@
 | `MNT-19` | Add `.github/pull_request_template.md` | Maintenance | `docs`, `devex` | P2 | XS | Done *(PR #13)* | Reviewer | Reviewer | `MNT-17` (soft) |
 | `MNT-20` | Add short Test Strategy note (`test_guess.py` vs `tests/acceptance/`, `htmlcov/`, smoke check) | Maintenance | `docs`, `test` | P2 | XS | Backlog | QA Tester | QA Tester | `MNT-16` (soft) |
 | `MNT-21` | Add Windows `py -3.12` vs `python` & `cp1252` troubleshooting note | Maintenance | `docs`, `devex` | P2 | XS | Backlog | Engineer | Engineer | None *(revisit after `MNT-08`)* |
-| `MNT-22` | Add `LICENSE` file *(required before R3/R4 public distribution)* | Maintenance | `docs`, `tech` | P2 | XS | Backlog | Architect / PO | Reviewer | PO license choice |
+| `MNT-22` | Add `LICENSE` file *(required before R3/R4 public distribution)* | Maintenance | `docs`, `tech` | P2 | XS | Ready *(R3 candidate — PO decision resolved)* | Architect / PO | Reviewer | None *(PO chose MIT, Copyright (c) 2026 FarligeFar)* |
 | `MNT-23` | Add `SECURITY.md` vulnerability reporting policy *(required before R3/R4 online play)* | Maintenance | `docs`, `security` | P2 | XS | Backlog | Reviewer | Reviewer | `MNT-06` (soft) |
 | `MNT-24` | Add `CHANGELOG.md` & `docs/release-process.md` | Maintenance | `docs`, `devex` | P3 | S | Backlog | Engineer | Engineer | None |
 | `MNT-25` | Add `docs/architecture.md` | Maintenance | `docs`, `tech` | P3 | S | Backlog | Architect | Engineer | `MNT-13` |
@@ -66,13 +66,14 @@
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `DEV-01` | Configurable difficulty / range & optional max-attempts limit | New Development | `feature`, `test` | P3 | M | Backlog | Engineer | Engineer | `MNT-11`, `MNT-12`, `MNT-13` |
 | `DEV-02` | Session score & win-streak tracking across replays *(Needs PO Shaping)* | New Development | `feature`, `test` | P3 | S | Backlog | Architect | Architect | `MNT-10`, `MNT-13` |
-| `DEV-03` | Web-based UI (play online) *(Needs PO Shaping)* | New Development | `feature`, `ui` | P3 | M | Backlog | Architect | PO | `MNT-06`, `MNT-12`, `MNT-13` |
+| `DEV-03` | Web-based UI (play online) *(MVP: Option A — Static HTML/CSS/JS on GitHub Pages; Option B → `DEV-10`)* | New Development | `feature`, `ui` | P3 | M | Backlog | Architect | PO | `MNT-06`, `MNT-12`, `MNT-13` |
 | `DEV-04` | Hi-score list (leaderboard) *(Needs PO Shaping)* | New Development | `feature`, `tech`, `test` | P3 | M | Backlog | Engineer | PO | `MNT-06`, `MNT-12`, `MNT-13` |
 | `DEV-05` | Game logo & brand asset *(Needs PO Shaping)* | New Development | `design`, `feature` | P3 | S | Backlog | Architect | PO | None |
 | `DEV-06` | Spike: Roblox version feasibility *(Needs PO Shaping)* | New Development | `spike`, `tech`, `docs` | P3 | S | Backlog | Architect | PO | `MNT-12` (recommended) |
 | `DEV-07` | Spike: Multiplayer version feasibility *(Needs PO Shaping)* | New Development | `spike`, `tech`, `security`, `docs` | P3 | S | Backlog | Architect | PO | `MNT-06`, `MNT-12` |
 | `DEV-08` | Spike: Android app version feasibility *(Needs PO Shaping)* | New Development | `spike`, `tech`, `docs` | P3 | S | Backlog | Architect | PO | `MNT-12` (recommended) |
 | `DEV-09` | Package original version as standalone PC executable *(Needs PO Shaping)* | New Development | `feature`, `tech`, `devex` | P3 | M | Backlog | Engineer | PO | `MNT-08`, `MNT-10` |
+| `DEV-10` | Server-backed Web UI & shared online leaderboard *(Option B — future follow-up to `DEV-03`)* | New Development | `feature`, `ui`, `security`, `tech` | P3 | M | Backlog *(Needs PO Shaping)* | Architect / Engineer | PO | `MNT-22`, `MNT-23`, `DEV-03`, `DEV-04` |
 
 ---
 
@@ -385,15 +386,15 @@ On Windows PowerShell 5.1, `python` may resolve to the wrong interpreter or Stor
 
 ### `MNT-22` — Add `LICENSE` file *(required before R3/R4 public distribution)*
 - **ID:** `MNT-22` | **Group:** `Maintenance` | **Labels:** `docs`, `tech`
-- **Priority:** `P2` | **Size:** `XS` | **Status:** `Backlog`
+- **Priority:** `P2` | **Size:** `XS` | **Status:** `Ready` *(R3 candidate — PO decision resolved)*
 - **Proposed By:** `Reviewer` | **Lead Role:** `Architect` / `PO`
-- **Dependencies:** PO license choice | **CODEOWNERS:** No
+- **Dependencies:** None *(PO chose MIT, Copyright (c) 2026 FarligeFar)* | **CODEOWNERS:** No
 
 **Why It Matters (Evidence):**
-Without a `LICENSE` file, public distribution of the game, brand assets (`DEV-05`), web UI (`DEV-03`), or standalone PC executable (`DEV-09`) defaults to ambiguous copyright terms.
+Without a `LICENSE` file, public distribution of the game, brand assets (`DEV-05`), web UI (`DEV-03`), or standalone PC executable (`DEV-09`) defaults to ambiguous copyright terms. **PO Decision:** **MIT License**, `Copyright (c) 2026 FarligeFar`. Required `LICENSE` file in repo root.
 
 **Draft ATDD Acceptance Criteria:**
-- **Given** the PO selects a license (e.g., MIT, Apache-2.0, or proprietary notice), **when** `LICENSE` is added at the repo root, **then** it contains the exact standard text with correct copyright holder and year, and `README.md` links to it cleanly.
+- **Given** the PO decision for the **MIT License** (`Copyright (c) 2026 FarligeFar`), **when** `LICENSE` is added at the repo root, **then** it contains the exact standard MIT License text with `Copyright (c) 2026 FarligeFar`, and `README.md` links to it cleanly.
 
 ---
 
@@ -607,25 +608,25 @@ The game is currently hardcoded to `1–100` (`guess.py:13,15`) with unlimited a
 - **Dependencies:** `MNT-10`, `MNT-13` | **CODEOWNERS:** Yes (`/tests/acceptance/`)
 
 **Why It Matters (Evidence):**
-Right now replays discard all session context (`guess.py:17,38`). Tracking lightweight in-memory session stats (rounds played, wins, best/fewest attempts, current streak) displayed on exit motivates replay without adding persistence files or external dependencies. *Marked **Needs PO Shaping** to confirm exact stats and whether stats are shown per-round, on exit, or both.*
+Right now replays discard all session context (`guess.py:17,38`). Tracking lightweight in-memory session stats (rounds played, wins, best/fewest attempts, elapsed time, current streak) displayed in a scoreboard motivates replay without adding persistence files or external dependencies. **PO Refinement:** Score = number of tries to guess the correct **number** + elapsed time (measured from round start to correct guess via monotonic clock). Visible in scoreboard; highest score = lowest number of tries; ties broken by lowest elapsed time. **Remaining shaping question:** display precision (whole seconds vs. decimals) & whether win-streak stays alongside tries + time.
 
 **Draft ATDD Acceptance Criteria:**
-- **Given** a player plays 2+ rounds in one session and wins in `5` attempts then `3` attempts, **when** the player chooses not to replay, **then** the session summary accurately displays rounds played (`2`), wins (`2`), best score (`3`), and current streak (`2`).
-- **Shortcut audit:** Confirm a loss (once `DEV-01` exists) resets the active win streak without overwriting the session's best winning attempt count.
+- **Given** a player plays 2+ rounds in one session and wins in `5` attempts (`12.4s`) then `3` attempts (`8.1s`), **when** the scoreboard / session summary is displayed, **then** it ranks by lowest number of tries with ties broken by lowest elapsed time (measured via monotonic clock from round start to correct guess), and displays rounds played (`2`), wins (`2`), best score (`3` tries, `8.1s`), and current streak (`2`, if retained after shaping).
+- **Shortcut audit:** Confirm a loss (once `DEV-01` exists) resets the active win streak without overwriting the session's best winning score, and that elapsed time uses a monotonic clock (not wall-clock time).
 
 ---
 
-### `DEV-03` — Web-based UI (play online) *(Needs PO Shaping)*
+### `DEV-03` — Web-based UI (play online) *(MVP: Option A — Static HTML/CSS/JS on GitHub Pages; Option B → `DEV-10`)*
 - **ID:** `DEV-03` | **Group:** `New Development` | **Labels:** `feature`, `ui`
-- **Priority:** `P3` | **Size:** `M` | **Status:** `Backlog` *(Needs PO Shaping)*
+- **Priority:** `P3` | **Size:** `M` | **Status:** `Backlog`
 - **Proposed By:** `PO` | **Lead Role:** `Architect` / `Engineer`
-- **Dependencies:** `MNT-06`, `MNT-12`, `MNT-13` *(`MNT-06` CI secret scan required before leaving spike/shaping; optionally consumes `DEV-05` logo & `DEV-04` leaderboard)* | **CODEOWNERS:** Yes (`/tests/acceptance/`)
+- **Dependencies:** `MNT-06`, `MNT-12`, `MNT-13` *(`MNT-06` CI secret scan required before leaving spike/shaping; `DEV-04` and `DEV-05` ship in v1 if sufficiently groomed)* | **CODEOWNERS:** Yes (`/tests/acceptance/`)
 
 **Why It Matters (Evidence):**
-Currently the game is a local CLI script (`guess.py`). Providing a browser-playable UI removes the Python installation barrier and enables sharing via a URL. **PO shaping points:** hosting/stack choice (e.g., static HTML/JS + client logic vs. Python backend API / FastAPI / Flask + hosting target), mobile responsiveness, and whether `DEV-05` logo and `DEV-04` leaderboard ship in v1.
+Currently the game is a local CLI script (`guess.py`). Providing a browser-playable UI removes the Python installation barrier and enables sharing via a URL. **PO Decision:** **MVP = Option A — Static HTML/CSS/JS hosted on GitHub Pages** (runs in browser without plugins, mobile responsive design, local-only `localStorage` scores). `DEV-04` and `DEV-05` ship in v1 if sufficiently groomed. For the future server-backed Option B (reusing `guess.py` with server-side secret/timer and shared online leaderboard), see **`DEV-10`**.
 
 **Draft ATDD Acceptance Criteria:**
-- **Given** the game is served at its configured URL (or local test server), **when** a player enters invalid, out-of-range, too-low, too-high, and winning guesses via the browser UI, **then** feedback and attempt count match the core engine contract (`MNT-12`), the secret number is never exposed in client-visible HTML/JSON/logs (if server-backed), and the player can start a new round without reloading the page.
+- **Given** the game is served as static HTML/CSS/JS on GitHub Pages (or local static server), **when** a player enters invalid, out-of-range, too-low, too-high, and winning guesses via a desktop or mobile browser without plugins, **then** feedback and attempt count match the core engine contract (`MNT-12`), scores persist locally in `localStorage` only, and the player can start a new round without reloading the page.
 
 ---
 
@@ -633,14 +634,14 @@ Currently the game is a local CLI script (`guess.py`). Providing a browser-playa
 - **ID:** `DEV-04` | **Group:** `New Development` | **Labels:** `feature`, `tech`, `test`
 - **Priority:** `P3` | **Size:** `M` | **Status:** `Backlog` *(Needs PO Shaping)*
 - **Proposed By:** `PO` | **Lead Role:** `Engineer`
-- **Dependencies:** `MNT-06`, `MNT-12`, `MNT-13` *(`MNT-06` CI secret scan required before leaving spike/shaping; relates to `DEV-02` session stats & `DEV-03` Web UI)* | **CODEOWNERS:** Yes (`/tests/acceptance/`)
+- **Dependencies:** `MNT-06`, `MNT-12`, `MNT-13` *(`MNT-06` CI secret scan required before leaving spike/shaping; relates to `DEV-02` session stats, `DEV-03` local `localStorage` UI, and `DEV-10` shared online leaderboard)* | **CODEOWNERS:** Yes (`/tests/acceptance/`)
 
 **Why It Matters (Evidence):**
-Players currently have no persistent record of best runs across sessions (`guess.py:17,38`). A leaderboard storing player name and score (fewest attempts, plus optional difficulty/timestamp) rewards replayability. **PO shaping points:** persistence model (local JSON/SQLite file vs. backend DB for `DEV-03` online play), tie-breaking rule (e.g., earliest timestamp vs. alphabetical), max entries shown (e.g., top 10), and privacy/moderation/name validation (length limits, control-char/XSS sanitization, profanity handling).
+Players currently have no persistent record of best runs across sessions (`guess.py:17,38`). A leaderboard storing player name and score (fewest attempts + elapsed time, plus optional difficulty/timestamp) rewards replayability. **PO Refinement:** Tiebreak rule matches `DEV-02` (lowest tries, then lowest elapsed time). Name entry max `30` chars. **PO requires profanity/content moderation AND mandatory technical safety checks** (XSS output escaping on render, 30-char cap enforced in storage/backend, control-char/newline stripping). **Remaining shaping points:** max entries (e.g., Top 10), separate rankings per `DEV-01` difficulty tier, reject vs. truncate `> 30` chars, empty-name handling, and moderation list/strategy.
 
 **Draft ATDD Acceptance Criteria:**
-- **Given** a winning round with player name and attempt count, **when** the score is submitted, **then** it is persisted across restarts, ranked according to the locked tie-breaking rule, and displayed in the leaderboard.
-- **Given** an invalid or unsafe player name (empty, oversized, control characters, or HTML/script payload), **when** submitted, **then** it is rejected or safely escaped without corrupting storage or executing markup.
+- **Given** a winning round with player name (`<= 30` chars), attempt count, and elapsed time, **when** the score is submitted, **then** it is persisted across restarts, ranked by lowest tries with ties broken by lowest elapsed time (matching `DEV-02`), and displayed in the leaderboard.
+- **Given** an invalid or unsafe player name (empty, `> 30` chars, control characters/newlines, profanity/blocked terms, or HTML/script payload), **when** submitted, **then** control chars/newlines are stripped, the `30`-char cap is enforced in storage/backend, profanity/content moderation is applied, and rendered output is XSS-escaped without corrupting storage or executing markup.
 - **Shortcut audit:** Verify saving scores for different difficulty tiers (if `DEV-01` is enabled) does not mix incompatible ranges in the same ranking, and that corrupt/missing local storage initializes cleanly.
 
 ---
@@ -649,13 +650,13 @@ Players currently have no persistent record of best runs across sessions (`guess
 - **ID:** `DEV-05` | **Group:** `New Development` | **Labels:** `design`, `feature`
 - **Priority:** `P3` | **Size:** `S` | **Status:** `Backlog` *(Needs PO Shaping)*
 - **Proposed By:** `PO` | **Lead Role:** `Architect` *(flag `image-generator` or human designer review)*
-- **Dependencies:** None *(feeds into `DEV-03` Web UI)* | **CODEOWNERS:** No
+- **Dependencies:** `MNT-22` *(feeds into `DEV-03` Web UI)* | **CODEOWNERS:** No
 
 **Why It Matters (Evidence):**
-A consistent logo and brand kit prepares the game for the Web UI (`DEV-03`), `README.md` banner, promo materials, and social media (SoMe). **PO shaping points:** visual style/tone, color palette, primary deliverables (vector `SVG` master + transparent `PNG`s, square avatar `1:1`, favicon, and `16:9` / `1200×630` OpenGraph/SoMe banner), and whether drafts come from `image-generator` or a human designer review.
+A consistent logo and brand kit prepares the game for the Web UI (`DEV-03`), `README.md` banner, promo materials, and social media (SoMe). **PO Refinement:** Modern style, blue and ice tones; delivery in SVG, PNG, and SoMe banner matching GitHub requirements (**at least `640×320px`**, **`1280×640px` for best display**, **max `1 MB`**). **Ownership confirmed under MIT (`MNT-22`).** Keep SVGs static (no scripts/external URLs). **Remaining confirmation:** `image-generator` drafts for PO pick + optional favicon/ico for `DEV-03`/`DEV-09`.
 
 **Draft ATDD Acceptance Criteria:**
-- **Given** approved creative direction from the PO, **when** brand assets are added under an agreed repo path (e.g., `docs/brand/` or `assets/`), **then** deliverables include documented aspect ratios/formats (SVG/PNG, favicon, SoMe banner), light/dark background legibility check, and licensing/attribution notes confirming ownership for public/SoMe use.
+- **Given** approved creative direction from the PO (modern style, blue and ice tones), **when** brand assets are added under an agreed repo path (e.g., `docs/brand/` or `assets/`), **then** deliverables include static `SVG` (no scripts/external URLs), `PNG`, and SoMe banner matching GitHub requirements (`>= 640×320px`, `1280×640px` recommended, `<= 1 MB`), light/dark background legibility check, and ownership/license attribution referencing MIT (`MNT-22`).
 
 ---
 
@@ -713,6 +714,22 @@ End users currently need Python installed to run `guess.py`. Packaging the origi
 **Draft ATDD Acceptance Criteria:**
 - **Given** a clean Windows environment without Python installed (or isolated subprocess), **when** the packaged executable is launched directly, **then** the game plays through invalid, out-of-range (if `MNT-11` merged), low, high, winning, and replay flows without `UnicodeEncodeError` (`MNT-08`) or `RecursionError` (`MNT-10`), and waits for user confirmation (e.g., `"Press Enter to exit..."`) before closing on quit so the console window does not vanish immediately.
 - **Given** the packaging documentation/workflow, **when** a contributor inspects release outputs, **then** SHA-256 checksums, target OS/arch, and any unsigned-binary SmartScreen/AV caveats are documented (no secrets/certs committed).
+
+---
+
+### `DEV-10` — Server-backed Web UI & shared online leaderboard *(Option B — future follow-up to `DEV-03`)*
+- **ID:** `DEV-10` | **Group:** `New Development` | **Labels:** `feature`, `ui`, `security`, `tech`
+- **Priority:** `P3` | **Size:** `M` | **Status:** `Backlog` *(Needs PO Shaping)*
+- **Proposed By:** `PO` | **Lead Role:** `Architect` / `Engineer`
+- **Dependencies:** `MNT-22`, `MNT-23`, `DEV-03`, `DEV-04` | **CODEOWNERS:** Yes (`/tests/acceptance/`)
+
+**Why It Matters (Evidence):**
+While `DEV-03` ships Option A (static HTML/CSS/JS on GitHub Pages with local-only `localStorage` scores), a future server-backed Option B enables authoritative anti-cheat gameplay and a shared online leaderboard across all players. **Team-recommended Option B architecture:** Python server (stdlib or FastAPI) + plain responsive HTML/JS hosted on Render, Fly.io, or Railway, reusing `guess.py` directly, keeping `secret_number` and the monotonic timer **server-side** (`ADR-001`), applying rate limiting, and backing a shared online `DEV-04` leaderboard (SQLite/DB) with XSS output escaping, 30-char backend cap, control-char/newline stripping, and profanity/content moderation.
+
+**Draft ATDD Acceptance Criteria:**
+- **Given** the server-backed web app is running against the Python `guess.py` core engine (`ADR-001`), **when** a player starts a round and submits guesses via the responsive HTML/JS UI, **then** `secret_number` and the monotonic timer remain strictly **server-side** (never exposed in client-visible HTML, JSON, headers, or logs), feedback and attempt counts match `guess.py`, and excessive requests are rate-limited.
+- **Given** a winning round submitted to the shared online `DEV-04` leaderboard (SQLite/DB), **when** a player submits a name (valid or unsafe), **then** the backend enforces the `30`-char cap, strips control chars/newlines, applies profanity/content moderation, ranks by lowest tries then lowest elapsed time, and escapes all rendered output against XSS.
+- **Shortcut audit:** Verify client-supplied elapsed times or scores cannot override server-computed values, and that `MNT-22` (`LICENSE`) and `MNT-23` (`SECURITY.md`) are in place before public deployment.
 
 ---
 
