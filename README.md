@@ -99,7 +99,14 @@ All planned work lives in [`docs/backlog.md`](./docs/backlog.md):
 - [`AGENTS.md`](./AGENTS.md) — Single source of truth for team collaboration, guardrails, and handoff format
 - [`docs/backlog.md`](./docs/backlog.md) — Full prioritized Maintenance & New Development backlog
 - [`docs/adr/001-game-engine-contract.md`](./docs/adr/001-game-engine-contract.md) — Game engine API contract & state model ADR (`MNT-12`)
+- [`docs/test-strategy.md`](./docs/test-strategy.md) — Test strategy note (`MNT-20`)
 - [`docs/orchestration-guide.md`](./docs/orchestration-guide.md) — Parallel collaboration patterns and Antigravity runner mapping
 - [`docs/quota-tips.md`](./docs/quota-tips.md) — Keeping token and quota usage lean
 - [`playbooks/pr-checklist.md`](./playbooks/pr-checklist.md) — Pre-merge readiness checklist
 - [`features/acceptance-driven-dev/README.md`](./features/acceptance-driven-dev/README.md) — ATDD feature overview and templates
+
+---
+
+## 📄 License
+
+Licensed under the [MIT License](./LICENSE).
