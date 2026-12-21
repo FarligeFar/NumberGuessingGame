@@ -19,7 +19,7 @@ def play_game():
     while True:
         guess_input = input("Take a guess: ")
 
-        if not guess_input.isdigit():
+        if not (guess_input.isascii() and guess_input.isdigit()):
             print("❌ Please enter a valid number.")
             continue
 
