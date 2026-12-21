@@ -32,6 +32,9 @@ def play_game():
                 continue
 
             guess = int(guess_input)
+            if not 1 <= guess <= 100:
+                print("⚠️ Please enter a number between 1 and 100.")
+                continue
             attempts += 1
 
             result = check_guess(secret_number, guess)
