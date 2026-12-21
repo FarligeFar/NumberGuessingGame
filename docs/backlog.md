@@ -765,5 +765,8 @@ The following items were already merged in PR #3 (`c370658`) and are intentional
 ## How to Add or Promote an Item
 
 1. Add a new row to the Overview Table (`MNT-XX` or `DEV-XX`) with group, labels, priority, size, `Status: Backlog`, proposer, and dependencies.
-2. Write the detailed card with exact `file:line` evidence and black-box **Given / When / Then** draft acceptance criteria.
+2. Write the detailed card with exact `file:line` evidence, black-box **Given / When / Then** draft acceptance criteria, and an explicit **`Test Target`** field using one of the three canonical values:
+   - `tests/acceptance/` (red-on-base) — new behavior or bug fix that fails on base commit under `acceptance-check.yml`
+   - `test_*.py` (characterization) — tests for *already-working* behavior (must NOT go in `tests/acceptance/`)
+   - `doc/spike checklist` — docs-only, process-only, workflow-only, or time-boxed spike items
 3. Promote to `Ready` only after the ATDD contract and acceptance criteria are locked per [`features/acceptance-driven-dev/atdd-loop.md`](../features/acceptance-driven-dev/atdd-loop.md) — no waivers.

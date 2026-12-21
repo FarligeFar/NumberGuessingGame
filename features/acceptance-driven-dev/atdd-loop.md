@@ -11,6 +11,10 @@ Everything **before** and **after** the lock stays parallel and bidirectional—
 Before `QA Tester` writes tests, make sure the public contract exists (even for medium-risk tasks where `Architect` might otherwise be skipped):
 - Module/import path, function/API signatures (including parameter names/types), and error types.
 - Determinism strategy (e.g., injected clock vs. fake timers) so tests don't leak testability hacks into public APIs unapproved.
+- **`Test Target`:** declare one of the three canonical values before writing any tests:
+  - `tests/acceptance/` (red-on-base) — new behavior or bug fix that fails on base commit under `acceptance-check.yml`
+  - `test_*.py` (characterization) — tests for *already-working* behavior (must NOT go in `tests/acceptance/`)
+  - `doc/spike checklist` — docs-only, process-only, workflow-only, or time-boxed spike items
 
 ## Step 1: Write Black-Box Tests First (`QA Tester`)
 

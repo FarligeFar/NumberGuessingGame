@@ -4,7 +4,7 @@ import random
 import sys
 from typing import Literal
 
-GuessStatus = Literal["invalid", "out_of_range", "too_low", "too_high", "correct"]
+GuessStatus = Literal["invalid", "out_of_range", "too_low", "too_high", "correct", "round_over"]
 
 
 @dataclass(frozen=True)
@@ -75,7 +75,7 @@ def new_round(
 def submit_guess(state: RoundState, raw: str) -> GuessResult:
     if state.finished:
         return GuessResult(
-            status="correct" if state.won else "invalid",
+            status="round_over",
             message="Round is already over.",
             guess=None,
             attempts=state.attempts,
