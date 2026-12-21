@@ -1,7 +1,7 @@
 # NumberGuessingGame — Product & Engineering Backlog
 
 - **Last Updated:** `2026-12-21`
-- **Baseline Commit:** `7de5eff` (`main`, post-PR #21)
+- **Baseline Commit:** `4f31ca5` (`main`, post-PR #23 / `v1.2.0`)
 - **Process Policy:** **ATDD-only — no waivers.** Every item follows the 6-step Acceptance-Driven Development loop in [`features/acceptance-driven-dev/atdd-loop.md`](../features/acceptance-driven-dev/atdd-loop.md) (contract lock → black-box acceptance tests → shortcut audit → red on base → human approval → implementation & verification receipt). For docs-only/process-only items (`MNT-01`, `MNT-02`, `MNT-12`), acceptance criteria are verified as black-box checklist assertions during review. For time-boxed **`spike`** items (`DEV-06`, `DEV-07`, `DEV-08`), the deliverable is a decision doc/ADR under `docs/` verified against explicit exit criteria (no production code merged in the spike PR).
 
 ---
@@ -61,6 +61,10 @@
 | `MNT-35` | Promote `ADR-001` from `Proposed` to `Accepted` & sync with final `MNT-13` API | Maintenance | `docs`, `tech` | P3 | XS | Done *(PR #20, b121ed0; 2-line round_over sync in PR #21, 7de5eff)* | Architect | Architect | `MNT-13` |
 | `MNT-36` | Scope-based AT runner & reuse-first policy | Maintenance | `ci`, `test`, `docs` | P1 | XS | Backlog | QA Tester | PO / QA Manager | None |
 | `MNT-37` | Split `Done` items from `docs/backlog.md` into compact `docs/features.md` with code & test links | Maintenance | `docs`, `devex`, `test` | P1 | S | Backlog | Architect | PO / QA Manager | None *(pair with `MNT-36` & `MNT-32` link checker)* |
+| `MNT-38` | Add `requirements-dev.txt` pinning `coverage>=7,<8` for local/CI parity | Maintenance | `devex`, `ci` | P2 | XS | Backlog | Engineer | Engineer + QA Tester | None |
+| `MNT-39` | Add Release-Tag Accuracy Gate to `playbooks/pr-checklist.md` | Maintenance | `docs`, `devex` | P2 | XS | Backlog | Reviewer | Reviewer | None |
+| `MNT-40` | Add `ADR-002` web/API boundary & shared JSON conformance vectors | Maintenance | `docs`, `test` | P3 | XS | Backlog | Architect | Architect | `MNT-35` *(before `DEV-03` & `DEV-10` diverge)* |
+| `MNT-41` | Add `DEV-04` Safety & Moderation Spec (`docs/leaderboard-safety.md`) | Maintenance | `security`, `docs` | P2 | XS | Backlog | Reviewer | Reviewer | None *(before `DEV-04` / `DEV-10` code)* |
 
 ### New Development
 
@@ -615,6 +619,66 @@ Keeping all completed item cards inline inflates `docs/backlog.md` to ~16–18k 
 **Draft ATDD Acceptance Criteria:**
 - **Given** `docs/features.md`, **when** `Done` items are migrated out of `docs/backlog.md`, **then** `docs/features.md` uses compact columns: `ID | Capability | Code / Entrypoint | Locked Test(s) & Layer | Scoped Run Command | PR / Release / ADR`, and detailed release prose remains in `docs/release-notes/`.
 - **Given** inbound `#anchor` links from `docs/retrospectives/`, `docs/release-notes/`, and `docs/adr/001-game-engine-contract.md`, **when** the split is applied, **then** all inbound `#anchor` links are preserved or updated with zero broken references.
+
+---
+
+### `MNT-38` — Add `requirements-dev.txt` pinning `coverage>=7,<8` for local/CI parity
+- **ID:** `MNT-38` | **Group:** `Maintenance` | **Labels:** `devex`, `ci`
+- **Priority:** `P2` | **Size:** `XS` | **Status:** `Backlog`
+- **Proposed By:** `Engineer + QA Tester` | **Lead Role:** `Engineer`
+- **Dependencies:** None | **CODEOWNERS:** No *(Yes if also updating `python-tests.yml`)*
+- **Test Target:** `doc/spike checklist`
+
+**Why It Matters (Evidence):**
+PR #21 first push (`7ae9663`) hit `82% < --fail-under=90` in CI because the local environment lacked `coverage` to catch the coverage drop before pushing.
+
+**Draft ATDD Acceptance Criteria:**
+- **Given** `requirements-dev.txt` at the repo root, **when** contributors or CI install dev dependencies, **then** `requirements-dev.txt` pins `coverage>=7,<8` and local/CI install uses the same pin.
+
+---
+
+### `MNT-39` — Add Release-Tag Accuracy Gate to `playbooks/pr-checklist.md`
+- **ID:** `MNT-39` | **Group:** `Maintenance` | **Labels:** `docs`, `devex`
+- **Priority:** `P2` | **Size:** `XS` | **Status:** `Backlog`
+- **Proposed By:** `Reviewer` | **Lead Role:** `Reviewer`
+- **Dependencies:** None | **CODEOWNERS:** No
+- **Test Target:** `doc/spike checklist`
+
+**Why It Matters (Evidence):**
+PR #22 initially shipped `r3-final.md` pointing at `7de5eff` while targeting `6e0fbea` until the PO caught the mismatch during review.
+
+**Draft ATDD Acceptance Criteria:**
+- **Given** `playbooks/pr-checklist.md`, **when** reviewed for release-tag readiness, **then** it includes a compact checklist verifying: target SHA, PR range, 5-column Delivered Items format (`r2-final.md` / `r3-final.md`), exact CI/coverage counts, Reviewer sign-off, and zero "Coming Next" / roadmap leakage.
+
+---
+
+### `MNT-40` — Add `ADR-002` web/API boundary & shared JSON conformance vectors
+- **ID:** `MNT-40` | **Group:** `Maintenance` | **Labels:** `docs`, `test`
+- **Priority:** `P3` | **Size:** `XS` | **Status:** `Backlog`
+- **Proposed By:** `Architect` | **Lead Role:** `Architect`
+- **Dependencies:** `MNT-35` *(before `DEV-03` & `DEV-10` diverge)* | **CODEOWNERS:** No
+- **Test Target:** `doc/spike checklist`
+
+**Why It Matters (Evidence):**
+Without a shared boundary ADR and conformance vectors, future static JS (`DEV-03` Option A) and Python backend (`DEV-10` Option B) implementations can silently diverge from `guess.py`.
+
+**Draft ATDD Acceptance Criteria:**
+- **Given** `docs/adr/002-web-api-and-parity.md` and its paired JSON test-vector file, **when** reviewed by `Architect` and `Engineer`, **then** it defines the web/API boundary and includes a tiny JSON table of canonical `parse_guess`/`submit_guess` inputs and expected outcomes keeping JS and Python behavior identical to `guess.py`.
+
+---
+
+### `MNT-41` — Add `DEV-04` Safety & Moderation Spec (`docs/leaderboard-safety.md`)
+- **ID:** `MNT-41` | **Group:** `Maintenance` | **Labels:** `security`, `docs`
+- **Priority:** `P2` | **Size:** `XS` | **Status:** `Backlog`
+- **Proposed By:** `Reviewer` | **Lead Role:** `Reviewer`
+- **Dependencies:** None *(before `DEV-04` / `DEV-10` code)* | **CODEOWNERS:** No
+- **Test Target:** `doc/spike checklist`
+
+**Why It Matters (Evidence):**
+Locks PO-mandated profanity/content moderation and technical safety checks before UI or storage code is written for `DEV-04` or `DEV-10`.
+
+**Draft ATDD Acceptance Criteria:**
+- **Given** `docs/leaderboard-safety.md`, **when** reviewed by `Reviewer` and PO, **then** it defines XSS output escaping, 30-char backend/storage cap, control-char/newline stripping, and the profanity-moderation strategy.
 
 ---
 
