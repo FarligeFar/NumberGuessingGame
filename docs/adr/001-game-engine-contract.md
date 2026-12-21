@@ -50,7 +50,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Literal
 
-GuessStatus = Literal["invalid", "out_of_range", "too_low", "too_high", "correct"]
+GuessStatus = Literal["invalid", "out_of_range", "too_low", "too_high", "correct", "round_over"]
 
 @dataclass(frozen=True)
 class GameConfig:
@@ -100,7 +100,7 @@ class GuessResult:
    - Returns `RoundState(secret_number=secret_number, config=cfg)` (with `attempts=0`, `finished=False`, `won=False`).
 
 3. **`submit_guess(state: RoundState, raw: str) -> GuessResult`** *(lines 75–136)*
-   - When `state.finished` is already `True`: does not increment `attempts`; returns `GuessResult(status="correct" if state.won else "invalid", message="Round is already over.", guess=None, attempts=state.attempts, round_over=True, won=state.won)`. *(Follow-up: `MNT-34` will replace the overloaded post-finish `status="invalid"` on lost finished rounds with `"round_over"`.)*
+   - When `state.finished` is already `True`: does not increment `attempts`; returns `GuessResult(status="round_over", message="Round is already over.", guess=None, attempts=state.attempts, round_over=True, won=state.won)`. *(Merged in `MNT-34`, `b121ed0` on `main`, returning `status="round_over"` for both won and lost finished rounds.)*
    - Calls `parse_guess(raw, state.config.min_val, state.config.max_val)`.
    - On `"invalid"`: does **not** increment `state.attempts`; returns `GuessResult(status="invalid", message="❌ Please enter a valid number.", guess=None, attempts=state.attempts, round_over=False, won=False)`.
    - On `"out_of_range"`: does **not** increment `state.attempts`; returns `GuessResult(status="out_of_range", message=f"⚠️ Please enter a number between {state.config.min_val} and {state.config.max_val}.", guess=None, attempts=state.attempts, round_over=False, won=False)`.
