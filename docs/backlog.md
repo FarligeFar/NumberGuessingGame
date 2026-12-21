@@ -1,7 +1,7 @@
 # NumberGuessingGame — Product & Engineering Backlog
 
 - **Last Updated:** `2026-12-21`
-- **Baseline Commit:** `c370658` (`main`, post-PR #3)
+- **Baseline Commit:** `fcfd3ee` (`main`, post-PR #9)
 - **Process Policy:** **ATDD-only — no waivers.** Every item follows the 6-step Acceptance-Driven Development loop in [`features/acceptance-driven-dev/atdd-loop.md`](../features/acceptance-driven-dev/atdd-loop.md) (contract lock → black-box acceptance tests → shortcut audit → red on base → human approval → implementation & verification receipt). For docs-only/process-only items (`MNT-01`, `MNT-02`, `MNT-12`), acceptance criteria are verified as black-box checklist assertions during review. For time-boxed **`spike`** items (`DEV-06`, `DEV-07`, `DEV-08`), the deliverable is a decision doc/ADR under `docs/` verified against explicit exit criteria (no production code merged in the spike PR).
 
 ---
@@ -26,13 +26,13 @@
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `MNT-01` | One-time git history secret & metadata scan | Maintenance | `security`, `tech` | P1 | XS | Done *(PR #5)* | Reviewer | Reviewer | None |
 | `MNT-02` | Standardize local Python 3.12 + `coverage` devex docs | Maintenance | `devex`, `docs` | P1 | S | Done *(PR #5)* | Engineer | Engineer | None |
-| `MNT-03` | Direct unit tests for `check_guess()` boundary values & exact return strings | Maintenance | `test` | P1 | S | Backlog | QA Tester | QA Tester | None |
-| `MNT-04` | Invalid input handling, attempt counter accuracy & Unicode `isdigit()` (`"²"`) bug | Maintenance | `test`, `bug` | P1 | S | Backlog | QA Tester | QA Tester | None |
+| `MNT-03` | Direct unit tests for `check_guess()` boundary values & exact return strings | Maintenance | `test` | P1 | S | Done *(PR #7)* | QA Tester | QA Tester | None |
+| `MNT-04` | Invalid input handling, attempt counter accuracy & Unicode `isdigit()` (`"²"`) bug | Maintenance | `test`, `bug` | P1 | S | Done *(PR #8)* | QA Tester | QA Tester | None |
 | `MNT-05` | Harden `acceptance-check.yml` SHA interpolation via `env:` & pin `coverage>=7,<8` | Maintenance | `ci`, `security`, `tech` | P2 | XS | Done *(PR #5)* | Engineer | Reviewer | None |
 | `MNT-06` | Add automated secret scanning to PR CI (`gitleaks` or equivalent) | Maintenance | `security`, `ci` | P2 | S | Backlog | Engineer | Reviewer | `MNT-01` |
-| `MNT-07` | Enforce CI coverage floor (`--fail-under=<N>`) in `python-tests.yml` | Maintenance | `ci`, `test` | P2 | XS | Backlog | Engineer | Reviewer, QA Tester | `MNT-03`, `MNT-04`, `MNT-05`, `MNT-09` |
+| `MNT-07` | Enforce CI coverage floor (`--fail-under=90`) in `python-tests.yml` | Maintenance | `ci`, `test` | P2 | XS | Done *(PR #9)* | Engineer | Reviewer, QA Tester | `MNT-03`, `MNT-04`, `MNT-05`, `MNT-09` |
 | `MNT-08` | Windows non-UTF-8 emoji safety (`cp1252` `UnicodeEncodeError`) | Maintenance | `bug`, `tech` | P2 | S | Backlog | Engineer | Reviewer | None |
-| `MNT-09` | Test replay flow (`yes`, `y`, `no`), normalization & state reset | Maintenance | `test`, `tech` | P2 | S | Backlog | QA Tester | QA Tester | None |
+| `MNT-09` | Test replay flow (`yes`, `y`, `no`), normalization & state reset | Maintenance | `test`, `tech` | P2 | S | Done *(PR #7)* | QA Tester | QA Tester | None |
 | `MNT-10` | Refactor recursive `play_game()` replay into an iterative loop | Maintenance | `tech`, `bug` | P2 | XS | Backlog | Engineer | Engineer | `MNT-09` |
 | `MNT-11` | Validate out-of-range guesses (`1–100`) without penalizing attempts *(PO framing call)* | Maintenance | `bug`, `test` | P2 | S | Backlog | Engineer | QA Tester, Engineer | `MNT-04` |
 | `MNT-12` | Lightweight ADR: game-engine API contract & state model | Maintenance | `docs`, `tech` | P2 | XS | Done *(PR #5)* | Architect | Architect | None |
@@ -99,7 +99,7 @@ Before adding automated CI secret scanning (`MNT-06`), the existing git history 
 
 ### `MNT-03` — Direct unit tests for `check_guess()` boundary values & exact return strings
 - **ID:** `MNT-03` | **Group:** `Maintenance` | **Labels:** `test`
-- **Priority:** `P1` | **Size:** `S` | **Status:** `Backlog`
+- **Priority:** `P1` | **Size:** `S` | **Status:** `Done` *(PR #7 — `ec2fd7f`, merged `fe9133d`)*
 - **Proposed By:** `QA Tester` | **Lead Role:** `QA Tester`
 - **Dependencies:** None | **CODEOWNERS:** Yes if placed under `/tests/acceptance/`
 
@@ -114,7 +114,7 @@ Before adding automated CI secret scanning (`MNT-06`), the existing git history 
 
 ### `MNT-04` — Invalid input handling, attempt counter accuracy & Unicode `isdigit()` (`"²"`) bug
 - **ID:** `MNT-04` | **Group:** `Maintenance` | **Labels:** `test`, `bug`
-- **Priority:** `P1` | **Size:** `S` | **Status:** `Backlog`
+- **Priority:** `P1` | **Size:** `S` | **Status:** `Done` *(PR #8 — `aa0895c`, merged `60ad2c7`)*
 - **Proposed By:** `QA Tester` | **Lead Role:** `QA Tester`
 - **Dependencies:** None | **CODEOWNERS:** Yes (`/tests/acceptance/`)
 
@@ -156,9 +156,9 @@ Currently no PR check prevents accidental commits of secrets, tokens, or `.env` 
 
 ---
 
-### `MNT-07` — Enforce CI coverage floor (`--fail-under=<N>`) in `python-tests.yml`
+### `MNT-07` — Enforce CI coverage floor (`--fail-under=90`) in `python-tests.yml`
 - **ID:** `MNT-07` | **Group:** `Maintenance` | **Labels:** `ci`, `test`
-- **Priority:** `P2` | **Size:** `XS` | **Status:** `Backlog`
+- **Priority:** `P2` | **Size:** `XS` | **Status:** `Done` *(PR #9 — `75b28a4`, merged `fcfd3ee`, `--fail-under=90`)*
 - **Proposed By:** `Reviewer`, `QA Tester` | **Lead Role:** `Engineer`
 - **Dependencies:** `MNT-03`, `MNT-04`, `MNT-05`, `MNT-09` *(serialize after `MNT-05` on `python-tests.yml`, and after `MNT-03`/`MNT-04`/`MNT-09` so the floor includes replay lines)* | **CODEOWNERS:** Yes (`/.github/workflows/`)
 
@@ -188,7 +188,7 @@ Currently no PR check prevents accidental commits of secrets, tokens, or `.env` 
 
 ### `MNT-09` — Test replay flow (`yes`, `y`, `no`), normalization & state reset
 - **ID:** `MNT-09` | **Group:** `Maintenance` | **Labels:** `test`, `tech`
-- **Priority:** `P2` | **Size:** `S` | **Status:** `Backlog`
+- **Priority:** `P2` | **Size:** `S` | **Status:** `Done` *(PR #7 — `ec2fd7f`, merged `fe9133d`)*
 - **Proposed By:** `QA Tester` | **Lead Role:** `QA Tester`
 - **Dependencies:** None | **CODEOWNERS:** Yes (`/tests/acceptance/`)
 
@@ -584,7 +584,7 @@ End users currently need Python installed to run `guess.py`. Packaging the origi
 
 | Slice | Target Items | Goal |
 | :--- | :--- | :--- |
-| **Release 1 — Baseline Safety & Test Net** *(Approved — 3 Waves)* | **Wave 1 — `Done (PR #5, fed119f)`:** `MNT-14`, `MNT-01`, `MNT-02`, `MNT-05`, `MNT-12`<br>**Wave 2 (serial on `test_guess.py`):** `MNT-03` + `MNT-09` *(unit tests in `test_guess.py`, NOT `tests/acceptance/`, because `acceptance-check.yml` enforces red-on-base!)*<br>**Wave 3 (serial on `guess.py` / `python-tests.yml`):** `MNT-04` *(only `guess.py` edit in R1; true red-on-base in `tests/acceptance/`)* → `MNT-07` *(closeout `--fail-under=<N>` from measured R1 baseline)* | Rewrite `README.md` to showcase the project/AI team, audit git history, align local/CI devex, harden workflows, lock game-engine ADR, cover baseline `check_guess()` & replay, fix Unicode `isdigit()` (`"²"`) bug via true ATDD red-on-base, and lock the CI coverage floor. |
+| **Release 1 — Baseline Safety & Test Net** *(**`Done`** — 3 Waves, 9/9 items)* | **Wave 1 — `Done (PR #5, fed119f)`:** `MNT-14`, `MNT-01`, `MNT-02`, `MNT-05`, `MNT-12`<br>**Wave 2 — `Done (PR #7, ec2fd7f / merged fe9133d)`:** `MNT-03` + `MNT-09` *(unit tests in `test_guess.py`)*<br>**Wave 3 — `Done`:** `MNT-04` *(PR #8, `aa0895c` / merged `60ad2c7`)* → `MNT-07` *(PR #9, `75b28a4` / merged `fcfd3ee`, `--fail-under=90`)* | Rewrite `README.md` to showcase the project/AI team, audit git history, align local/CI devex, harden workflows, lock game-engine ADR, cover baseline `check_guess()` & replay, fix Unicode `isdigit()` (`"²"`) bug via true ATDD red-on-base, and lock the CI coverage floor (`--fail-under=90`). |
 | **Release 2 — Hardening & Clean Architecture** *(Recommended R2 Scope)* | **CI / Security / Process (parallel-friendly):** `MNT-06`, `MNT-15` *(serialize on workflows w/ `MNT-07`)*, `MNT-16`, `MNT-17`, `MNT-19` *(soft after `MNT-17`)*, `MNT-20` *(soft after `MNT-16`)*, `MNT-21`<br>**Core game hardening (serial on `guess.py`):** `MNT-08`, `MNT-10`, `MNT-11`<br>**Refactor gate:** `MNT-13` *(after `MNT-04`, `MNT-08`, `MNT-10`, `MNT-11`, `MNT-12`)*<br>**Recommended `Soon` docs:** `MNT-22` *(needs PO license choice)*, `MNT-23` *(soft after `MNT-06`)*, `MNT-24`<br>*(Deferred until after `MNT-13`/R3: `MNT-25`, `MNT-26`)* | Harden CI/security and PR/test/Windows docs with minimal workflow & `guess.py` contention, fix `cp1252` stdout boundary, iterative replay loop, and `1–100` range validation, then decouple core logic behind `MNT-12` ADR to unblock R3/R4. |
 | **Release 3 — Core Product Enhancements & Discovery** | `DEV-01`, `DEV-02`, `DEV-05`, `DEV-06`, `DEV-07`, `DEV-08` | Deliver configurable difficulty / max-attempts and session stats; create brand assets (`DEV-05`, incl. `.ico` export for `DEV-09`) in parallel with time-boxed feasibility spikes for Roblox (`DEV-06`), Multiplayer (`DEV-07`), and Android (`DEV-08`). |
 | **Release 4 — Distribution, Online Experience & Persistence** | `DEV-03`, `DEV-04`, `DEV-09` | Ship standalone PC executable (`DEV-09`, using `MNT-08`/`MNT-10` + `DEV-05` `.ico`), browser-playable Web UI (`DEV-03`, using `MNT-12`/`MNT-13` engine + `DEV-05` logo), and persistent hi-score leaderboard (`DEV-04`), informed by `DEV-07`/`DEV-08` spike findings. |
