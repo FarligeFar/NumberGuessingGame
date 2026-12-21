@@ -245,25 +245,20 @@ class TestWorkflowHardening(unittest.TestCase):
             r"(?ms)^permissions:[ \t]*\n+\s+contents:\s*read\b",
             "python-tests.yml must declare top-level permissions with 'contents: read'",
         )
-        self.assertIn(
-            "actions/checkout@v4",
+        self.assertNotRegex(
             workflow_text,
-            "python-tests.yml must use actions/checkout@v4",
+            r"@v[34567]\b",
+            "python-tests.yml must not use mutable action tag refs (@v3-@v7)",
         )
-        self.assertNotIn(
-            "actions/checkout@v3",
+        self.assertRegex(
             workflow_text,
-            "python-tests.yml must not use actions/checkout@v3",
+            r"(?m)^\s*(?:-\s+)?uses:\s+actions/checkout@[0-9a-f]{40}\b",
+            "python-tests.yml must pin actions/checkout to a 40-char lowercase hex commit SHA",
         )
-        self.assertIn(
-            "actions/setup-python@v5",
+        self.assertRegex(
             workflow_text,
-            "python-tests.yml must use actions/setup-python@v5",
-        )
-        self.assertNotIn(
-            "actions/setup-python@v4",
-            workflow_text,
-            "python-tests.yml must not use actions/setup-python@v4",
+            r"(?m)^\s*(?:-\s+)?uses:\s+actions/setup-python@[0-9a-f]{40}\b",
+            "python-tests.yml must pin actions/setup-python to a 40-char lowercase hex commit SHA",
         )
 
         # 3A: Combined Python 3.12 consistency invariant
@@ -302,17 +297,20 @@ class TestWorkflowHardening(unittest.TestCase):
         )
 
         html_idx = workflow_text.find("coverage html")
-        upload_idx = workflow_text.find("actions/upload-artifact@v4")
+        upload_match = re.search(
+            r"(?m)^\s*(?:-\s+)?uses:\s+actions/upload-artifact@[0-9a-f]{40}\b",
+            workflow_text,
+        )
         self.assertNotEqual(
             html_idx,
             -1,
             "python-tests.yml must invoke 'coverage html' before uploading htmlcov/",
         )
-        self.assertNotEqual(
-            upload_idx,
-            -1,
-            "python-tests.yml must use actions/upload-artifact@v4",
+        self.assertIsNotNone(
+            upload_match,
+            "python-tests.yml must pin actions/upload-artifact to a 40-char lowercase hex commit SHA",
         )
+        upload_idx = upload_match.start()
         self.assertLess(
             run_idx,
             html_idx,
@@ -321,7 +319,7 @@ class TestWorkflowHardening(unittest.TestCase):
         self.assertLess(
             html_idx,
             upload_idx,
-            "python-tests.yml must invoke 'coverage html' before actions/upload-artifact@v4",
+            "python-tests.yml must invoke 'coverage html' before SHA-pinned actions/upload-artifact",
         )
         self.assertRegex(
             workflow_text[upload_idx:],
@@ -412,6 +410,58 @@ class TestWorkflowHardening(unittest.TestCase):
             "python-tests.yml must invoke 'coverage report -m --fail-under=90' before "
             "'coverage html'",
         )
+
+    def test_workflows_pin_all_actions_to_commit_shas_with_v7_comments(self) -> None:
+        workflow_paths = (
+            REPO_ROOT / ".github" / "workflows" / "python-tests.yml",
+            REPO_ROOT / ".github" / "workflows" / "acceptance-check.yml",
+        )
+        sha_uses_pattern = re.compile(
+            r"^\s*(?:-\s+)?uses:\s+[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+@[0-9a-f]{40}$"
+        )
+        mutable_tag_pattern = re.compile(r"@v[34567]\b")
+        versioned_actions = (
+            "actions/checkout",
+            "actions/setup-python",
+            "actions/upload-artifact",
+        )
+        action_name_pattern = re.compile(
+            r"^\s*(?:-\s+)?uses:\s+([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)@"
+        )
+        v7_comment_pattern = re.compile(
+            r"^\s*(?:-\s+)?uses:\s+[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+@[0-9a-f]{40}\s+#\s*v7(?:\.\d+)*\b"
+        )
+
+        for wf_path in workflow_paths:
+            workflow_text = _strip_yaml_comments(wf_path.read_text(encoding="utf-8"))
+            uses_lines = [
+                line
+                for line in workflow_text.splitlines()
+                if re.match(r"^\s*(?:-\s+)?uses:\s+", line)
+            ]
+            self.assertTrue(uses_lines, f"{wf_path.name} must contain at least one uses: line")
+
+            for line in uses_lines:
+                code_part = line.split("#", 1)[0].rstrip()
+                with self.subTest(workflow=wf_path.name, uses_line=line.strip()):
+                    self.assertNotRegex(
+                        code_part,
+                        mutable_tag_pattern,
+                        f"{wf_path.name} must not use mutable tag refs (@v3-@v7): {line.strip()!r}",
+                    )
+                    self.assertRegex(
+                        code_part,
+                        sha_uses_pattern,
+                        f"{wf_path.name} must pin uses: to a 40-char lowercase hex SHA: {line.strip()!r}",
+                    )
+                    name_match = action_name_pattern.match(code_part)
+                    if name_match and name_match.group(1) in versioned_actions:
+                        self.assertRegex(
+                            line,
+                            v7_comment_pattern,
+                            f"{wf_path.name} must include an inline '# v7' version comment on "
+                            f"{name_match.group(1)}: {line.strip()!r}",
+                        )
 
 
 if __name__ == "__main__":
