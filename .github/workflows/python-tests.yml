@@ -3,15 +3,18 @@ name: Python Tests
 on:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v4
 
     - name: Set up Python 3.12
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v5
       with:
         python-version: '3.12'
 
@@ -24,6 +27,7 @@ jobs:
       run: |
         coverage run -m unittest discover -v
         coverage report -m
+        coverage html
 
     - name: Upload coverage report (optional)
       uses: actions/upload-artifact@v4

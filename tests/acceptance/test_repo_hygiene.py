@@ -1,0 +1,300 @@
+"""Acceptance tests for repository hygiene, VS Code unittest discovery, and CI workflow hardening.
+
+Stdlib-only, zero-network black-box checks run under:
+    python -m unittest discover -v -s tests/acceptance -p "test_*.py"
+"""
+
+from __future__ import annotations
+
+import fnmatch
+import json
+import re
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+def _run(cmd: list[str]) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        cmd,
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+def _strip_yaml_comments(text: str) -> str:
+    return re.sub(r"(?m)^\s*#.*$", "", text)
+
+
+class TestGitignoreAndTrackedArtifacts(unittest.TestCase):
+    """Contract 1: .gitignore rules for artifacts/secrets and clean git index."""
+
+    REQUIRED_IGNORED_PATHS = (
+        "__pycache__/",
+        "__pycache__/guess.cpython-312.pyc",
+        "__pycache__/Guess.cpython-312.pyc",
+        "__pycache__/test_guess.cpython-312.pyc",
+        "__pycache__/guess_test.cpython-312.pyc",
+        "sub/mod.pyc",
+        ".coverage",
+        ".coverage.local",
+        "htmlcov/",
+        "htmlcov/index.html",
+        ".env",
+        ".env.local",
+        "secrets.pem",
+        "server.pem",
+        "private.key",
+        "app.key",
+        "cert.p12",
+        "cert.pfx",
+        "credentials.json",
+        "client_secret.json",
+    )
+
+    REQUIRED_NOT_IGNORED_PATHS = (
+        "guess.py",
+        "test_guess.py",
+        "AGENTS.md",
+        ".github/workflows/python-tests.yml",
+        ".vscode/settings.json",
+    )
+
+    def test_gitignore_ignores_generated_artifacts_and_secrets(self) -> None:
+        gitignore = REPO_ROOT / ".gitignore"
+        self.assertTrue(gitignore.is_file(), f"Missing {gitignore}")
+
+        for rel_path in self.REQUIRED_IGNORED_PATHS:
+            with self.subTest(ignored=rel_path):
+                proc = _run(["git", "check-ignore", "--no-index", rel_path])
+                self.assertEqual(
+                    proc.returncode,
+                    0,
+                    f"Expected {rel_path!r} to be ignored by .gitignore "
+                    f"(exit={proc.returncode}, stdout={proc.stdout!r}, stderr={proc.stderr!r})",
+                )
+
+    def test_source_files_are_not_ignored(self) -> None:
+        gitignore = REPO_ROOT / ".gitignore"
+        self.assertTrue(
+            gitignore.is_file(),
+            "Missing .gitignore at repo root; cannot validate non-ignored source paths.",
+        )
+
+        for rel_path in self.REQUIRED_NOT_IGNORED_PATHS:
+            with self.subTest(not_ignored=rel_path):
+                proc = _run(["git", "check-ignore", "--no-index", rel_path])
+                self.assertNotEqual(
+                    proc.returncode,
+                    0,
+                    f"Expected source/config file {rel_path!r} NOT to be ignored by .gitignore",
+                )
+
+    def test_no_generated_artifacts_tracked(self) -> None:
+        proc = _run(["git", "ls-files"])
+        self.assertEqual(proc.returncode, 0, f"git ls-files failed: {proc.stderr}")
+
+        tracked = [line.strip() for line in proc.stdout.splitlines() if line.strip()]
+        offending = [
+            path
+            for path in tracked
+            if (
+                path.startswith("__pycache__/")
+                or "/__pycache__/" in path
+                or path.endswith((".pyc", ".pyo", ".pyd"))
+                or path == ".coverage"
+                or path.endswith("/.coverage")
+                or path.startswith("htmlcov/")
+                or "/htmlcov/" in path
+            )
+        ]
+        self.assertEqual(
+            offending,
+            [],
+            f"Generated artifacts must not be tracked in git: {offending}",
+        )
+
+
+class TestVSCodeUnittestDiscovery(unittest.TestCase):
+    """Contract 2 (2B): .vscode/settings.json discovers test_guess.py correctly."""
+
+    def test_vscode_unittest_discovery_config(self) -> None:
+        settings_path = REPO_ROOT / ".vscode" / "settings.json"
+        self.assertTrue(settings_path.is_file(), f"Missing {settings_path}")
+
+        settings = json.loads(settings_path.read_text(encoding="utf-8"))
+        self.assertIs(
+            settings.get("python.testing.unittestEnabled"),
+            True,
+            "Expected python.testing.unittestEnabled to be True",
+        )
+        self.assertIs(
+            settings.get("python.testing.pytestEnabled"),
+            False,
+            "Expected python.testing.pytestEnabled to be False",
+        )
+
+        args = settings.get("python.testing.unittestArgs")
+        self.assertIsInstance(args, list, "Expected python.testing.unittestArgs to be a list")
+        self.assertIn("-p", args, "Expected '-p' in python.testing.unittestArgs")
+
+        p_idx = args.index("-p")
+        self.assertLess(p_idx + 1, len(args), "Expected a pattern value after '-p'")
+        pattern = args[p_idx + 1]
+        self.assertNotEqual(pattern, "*test.py", "Pattern must not be '*test.py'")
+        self.assertEqual(pattern, "test_*.py", "Expected pattern after '-p' to be 'test_*.py'")
+
+        self.assertTrue(
+            fnmatch.fnmatch("test_guess.py", pattern),
+            f"Pattern {pattern!r} should match 'test_guess.py'",
+        )
+        self.assertFalse(
+            fnmatch.fnmatch("guess.py", pattern),
+            f"Pattern {pattern!r} must not match 'guess.py'",
+        )
+
+        self.assertIn("-s", args, "Expected '-s' in python.testing.unittestArgs")
+        s_idx = args.index("-s")
+        self.assertLess(s_idx + 1, len(args), "Expected a start directory after '-s'")
+        start_dir = args[s_idx + 1]
+
+        # Note: tests/acceptance/ stays package-less (no __init__.py) so discovery from '.' does not recurse into itself.
+        discover_cmd = [
+            sys.executable,
+            "-m",
+            "unittest",
+            "discover",
+            "-v",
+            "-s",
+            start_dir,
+            "-p",
+            pattern,
+        ]
+        proc = _run(discover_cmd)
+        combined = proc.stdout + "\n" + proc.stderr
+        self.assertEqual(
+            proc.returncode,
+            0,
+            f"unittest discover failed (exit={proc.returncode}):\n{combined}",
+        )
+        self.assertIn(
+            "test_play_game_all_outcomes",
+            combined,
+            f"Expected TestGamePlay.test_play_game_all_outcomes to be discovered:\n{combined}",
+        )
+        self.assertIn(
+            "TestGamePlay",
+            combined,
+            f"Expected TestGamePlay to be discovered:\n{combined}",
+        )
+
+
+class TestWorkflowHardening(unittest.TestCase):
+    """Contract 3 (1A + 3A): python-tests.yml hardening and Python 3.12 consistency."""
+
+    def test_python_tests_workflow_permissions_actions_and_version(self) -> None:
+        python_tests_path = REPO_ROOT / ".github" / "workflows" / "python-tests.yml"
+        acceptance_check_path = REPO_ROOT / ".github" / "workflows" / "acceptance-check.yml"
+        agents_md_path = REPO_ROOT / "AGENTS.md"
+
+        workflow_text = _strip_yaml_comments(python_tests_path.read_text(encoding="utf-8"))
+        acceptance_text = _strip_yaml_comments(acceptance_check_path.read_text(encoding="utf-8"))
+        agents_text = agents_md_path.read_text(encoding="utf-8")
+
+        self.assertRegex(
+            workflow_text,
+            r"(?ms)^permissions:[ \t]*\n+\s+contents:\s*read\b",
+            "python-tests.yml must declare top-level permissions with 'contents: read'",
+        )
+        self.assertIn(
+            "actions/checkout@v4",
+            workflow_text,
+            "python-tests.yml must use actions/checkout@v4",
+        )
+        self.assertNotIn(
+            "actions/checkout@v3",
+            workflow_text,
+            "python-tests.yml must not use actions/checkout@v3",
+        )
+        self.assertIn(
+            "actions/setup-python@v5",
+            workflow_text,
+            "python-tests.yml must use actions/setup-python@v5",
+        )
+        self.assertNotIn(
+            "actions/setup-python@v4",
+            workflow_text,
+            "python-tests.yml must not use actions/setup-python@v4",
+        )
+
+        # 3A: Combined Python 3.12 consistency invariant
+        version_pattern = r"""python-version:\s*['"]3\.12['"]"""
+        self.assertRegex(
+            workflow_text,
+            version_pattern,
+            "python-tests.yml must pin python-version: '3.12' (or \"3.12\")",
+        )
+        self.assertRegex(
+            acceptance_text,
+            version_pattern,
+            "acceptance-check.yml must pin python-version: '3.12' (or \"3.12\")",
+        )
+        self.assertIn(
+            "Python 3.12",
+            agents_text,
+            "AGENTS.md must reference Python 3.12",
+        )
+
+    def test_python_tests_workflow_generates_coverage_html_before_upload(self) -> None:
+        python_tests_path = REPO_ROOT / ".github" / "workflows" / "python-tests.yml"
+        workflow_text = _strip_yaml_comments(python_tests_path.read_text(encoding="utf-8"))
+
+        run_cmd = "coverage run -m unittest discover -v"
+        run_idx = workflow_text.find(run_cmd)
+        self.assertNotEqual(
+            run_idx,
+            -1,
+            f"python-tests.yml must run '{run_cmd}'",
+        )
+        self.assertIn(
+            "coverage report -m",
+            workflow_text,
+            "python-tests.yml must run 'coverage report -m'",
+        )
+
+        html_idx = workflow_text.find("coverage html")
+        upload_idx = workflow_text.find("actions/upload-artifact@v4")
+        self.assertNotEqual(
+            html_idx,
+            -1,
+            "python-tests.yml must invoke 'coverage html' before uploading htmlcov/",
+        )
+        self.assertNotEqual(
+            upload_idx,
+            -1,
+            "python-tests.yml must use actions/upload-artifact@v4",
+        )
+        self.assertLess(
+            run_idx,
+            html_idx,
+            "python-tests.yml must run 'coverage run -m unittest discover -v' before 'coverage html'",
+        )
+        self.assertLess(
+            html_idx,
+            upload_idx,
+            "python-tests.yml must invoke 'coverage html' before actions/upload-artifact@v4",
+        )
+        self.assertRegex(
+            workflow_text[upload_idx:],
+            r"(?m)^\s+path:\s*htmlcov/\s*$",
+            "upload-artifact step in python-tests.yml must specify 'path: htmlcov/'",
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()
