@@ -31,6 +31,40 @@ def _strip_yaml_comments(text: str) -> str:
     return re.sub(r"(?m)^\s*#.*$", "", text)
 
 
+def _extract_yaml_blocks(text: str, key: str) -> list[str]:
+    """Extract inline or indented block bodies for top-level/step YAML keys."""
+    lines = text.splitlines()
+    blocks: list[str] = []
+    pattern = re.compile(rf"^(\s*)(?:-\s+)?{re.escape(key)}:\s*(.*)$")
+    i = 0
+    while i < len(lines):
+        match = pattern.match(lines[i])
+        if not match:
+            i += 1
+            continue
+        base_indent = len(match.group(1))
+        value = match.group(2).strip()
+        if value in ("", "|", "|-", "|+", ">", ">-", ">+"):
+            body: list[str] = []
+            j = i + 1
+            while j < len(lines):
+                line = lines[j]
+                if line.strip() == "":
+                    body.append(line)
+                    j += 1
+                    continue
+                if len(line) - len(line.lstrip()) <= base_indent:
+                    break
+                body.append(line)
+                j += 1
+            blocks.append("\n".join(body))
+            i = j
+        else:
+            blocks.append(value)
+            i += 1
+    return blocks
+
+
 class TestGitignoreAndTrackedArtifacts(unittest.TestCase):
     """Contract 1: .gitignore rules for artifacts/secrets and clean git index."""
 
@@ -293,6 +327,50 @@ class TestWorkflowHardening(unittest.TestCase):
             workflow_text[upload_idx:],
             r"(?m)^\s+path:\s*htmlcov/\s*$",
             "upload-artifact step in python-tests.yml must specify 'path: htmlcov/'",
+        )
+
+    def test_acceptance_check_workflow_passes_shas_via_env(self) -> None:
+        acceptance_check_path = REPO_ROOT / ".github" / "workflows" / "acceptance-check.yml"
+        workflow_text = _strip_yaml_comments(acceptance_check_path.read_text(encoding="utf-8"))
+
+        run_blocks = _extract_yaml_blocks(workflow_text, "run")
+        self.assertTrue(run_blocks, "acceptance-check.yml must contain at least one run: block")
+
+        sha_expr = r"\$\{\{\s*github\.event\.pull_request\.[^}]*\.sha\s*\}\}"
+        for idx, block in enumerate(run_blocks, start=1):
+            with self.subTest(run_block=idx):
+                self.assertNotRegex(
+                    block,
+                    sha_expr,
+                    "acceptance-check.yml must not interpolate github.event.pull_request.*.sha "
+                    "directly inside run: blocks; pass SHAs via env: instead",
+                )
+
+        env_text = "\n".join(_extract_yaml_blocks(workflow_text, "env"))
+        self.assertRegex(
+            env_text,
+            r"\$\{\{\s*github\.event\.pull_request\.base\.sha\s*\}\}",
+            "acceptance-check.yml must pass github.event.pull_request.base.sha via env:",
+        )
+        self.assertRegex(
+            env_text,
+            r"\$\{\{\s*github\.event\.pull_request\.head\.sha\s*\}\}",
+            "acceptance-check.yml must pass github.event.pull_request.head.sha via env:",
+        )
+
+    def test_python_tests_workflow_pins_coverage_and_skips_pip_upgrade(self) -> None:
+        python_tests_path = REPO_ROOT / ".github" / "workflows" / "python-tests.yml"
+        workflow_text = _strip_yaml_comments(python_tests_path.read_text(encoding="utf-8"))
+
+        self.assertNotRegex(
+            workflow_text,
+            r"\bpip\s+install\s+--upgrade\s+pip\b",
+            "python-tests.yml must not run unnecessary 'pip install --upgrade pip'",
+        )
+        self.assertRegex(
+            workflow_text,
+            r"""\bpip\s+install\s+['"]?coverage(?:>=\d+(?:\.\d+)*,<\d+|==\d+(?:\.\d+)*|~=\d+\.\d+)['"]?""",
+            "python-tests.yml must install a major-pinned coverage package (e.g. 'coverage>=7,<8')",
         )
 
 
